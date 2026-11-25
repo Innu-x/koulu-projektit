@@ -15,7 +15,23 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $puhelin = trim($_POST["puhelin"]);
     $saika = $_POST["saika"];
     $email = trim($_POST["email"]);
+    if (
+        $etunimi === "" ||
+        $sukunimi === "" ||
+        $katuosoite === "" ||
+        $postitoimipaikka === "" ||
+        $puhelin === "" ||
+        $saika === "" ||
+        $email === ""
+    ) {
+        $viesti = "Täytä kaikki kentät.";
+    } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        $viesti = "Sähköpostiosoite ei ole oikean muotoinen.";
+    } elseif ($saika > date("Y-m-d")) {
+        $viesti = "Syntymäaika ei voi olla tulevaisuudessa.";
+    }
 
+    if ($viesti === "") {
     $sql = "INSERT INTO asiakas
             (etunimi, sukunimi, katuosoite, postitoimipaikka, puhelin, saika, email)
             VALUES (?, ?, ?, ?, ?, ?, ?)";
@@ -39,6 +55,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     }
 
     $stmt->close();
+    }
 }
 ?>
 <!DOCTYPE html>
@@ -89,7 +106,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         <input type="date" name="saika" required>
 
         <label>Sähköposti</label>
-        <input type="email" name="email" required>
+        <input type="text" name="email" required>
 
         <button type="submit">Lisää asiakas</button>
     </form>

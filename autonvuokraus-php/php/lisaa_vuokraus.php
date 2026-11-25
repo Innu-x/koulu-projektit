@@ -24,10 +24,32 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $aloituspvm = $_POST["aloituspvm"];
     $lopetuspvm = $_POST["lopetuspvm"];
 
-    if ($aloituspvm > $lopetuspvm) {
+    if ($asiakasid === 0 || $autoid === 0 || $aloituspvm === "" || $lopetuspvm === "") {
+        $viesti = "Täytä kaikki kentät.";
+
+    } elseif ($aloituspvm < date("Y-m-d")) {
+        $viesti = "Aloituspäivä ei voi olla menneisyydessä.";
+
+    } elseif ($lopetuspvm < $aloituspvm) {
         $viesti = "Loppupäivä ei voi olla ennen alkupäivää.";
+
     } else {
-        // Tarkistetaan, onko auto jo varattu kyseiselle ajalle
+
+        $vapaustarkistus = $yhteys->prepare(
+            "SELECT id FROM auto WHERE id = ? AND onkovapaa = 1"
+        );
+
+        $vapaustarkistus->bind_param("i", $autoid);
+        $vapaustarkistus->execute();
+
+        $auto_vapaa = $vapaustarkistus->get_result()->num_rows > 0;
+        $vapaustarkistus->close();
+
+        if (!$auto_vapaa) {
+            $viesti = "Auto ei ole vapaana.";
+        } else {
+
+            // Tarkistetaan, onko auto jo varattu kyseiselle ajalle
         $sql_tarkistus = "SELECT id FROM sopimus
                         WHERE autoid = ?
                         AND palautettu IS NULL
@@ -78,9 +100,9 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         $stmt->close();
         }
     }
+    }
 }
 ?>
-
 
 <!DOCTYPE html>
 <html lang="fi">
