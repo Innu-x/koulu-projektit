@@ -4,6 +4,51 @@ error_reporting(E_ALL);
 
 require_once __DIR__ . "/db.php";
 
+$viesti = "";
+
+if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["palauta_id"])) {
+
+    $sopimusid = (int) $_POST["palauta_id"];
+
+    // Haetaan vuokrauksen auton tunniste
+    $sql = "SELECT autoid, palautettu FROM sopimus WHERE id = ?";
+    $stmt = $yhteys->prepare($sql);
+    $stmt->bind_param("i", $sopimusid);
+    $stmt->execute();
+    $tulos_palautus = $stmt->get_result();
+    $sopimus = $tulos_palautus->fetch_assoc();
+    $stmt->close();
+
+    if (!$sopimus) {
+        $viesti = "Vuokrausta ei löytynyt.";
+    } elseif ($sopimus["palautettu"] !== null) {
+        $viesti = "Auto on jo palautettu.";
+    } else {
+
+        // Merkitään vuokraus palautetuksi
+        $sql = "UPDATE sopimus SET palautettu = CURDATE() WHERE id = ?";
+        $stmt = $yhteys->prepare($sql);
+        $stmt->bind_param("i", $sopimusid);
+
+        if ($stmt->execute()) {
+
+            // Merkitään auto vapaaksi
+            $sql = "UPDATE auto SET onkovapaa = 1 WHERE id = ?";
+            $autoid = (int) $sopimus["autoid"];
+            $auto_stmt = $yhteys->prepare($sql);
+            $auto_stmt->bind_param("i", $autoid);
+            $auto_stmt->execute();
+            $auto_stmt->close();
+
+            $viesti = "Auto palautettu onnistuneesti!";
+        } else {
+            $viesti = "Palautuksen tallentaminen epäonnistui.";
+        }
+
+        $stmt->close();
+    }
+}
+
 $sql = "SELECT
             sopimus.id,
             asiakas.etunimi,
@@ -44,6 +89,9 @@ $tulos = $yhteys->query($sql);
 
 <main>
     <h2>Vuokraukset</h2>
+    <?php if ($viesti !== "") { ?>
+        <p><?= htmlspecialchars($viesti) ?></p>
+    <?php } ?>
 
     <table>
         <tr>
@@ -53,6 +101,7 @@ $tulos = $yhteys->query($sql);
             <th>Alkupäivä</th>
             <th>Loppupäivä</th>
             <th>Palautettu</th>
+            <th>Toiminnot</th>
         </tr>
 
         <?php while ($rivi = $tulos->fetch_assoc()) { ?>
@@ -68,6 +117,16 @@ $tulos = $yhteys->query($sql);
             <td><?= htmlspecialchars($rivi['lopetuspvm']) ?></td>
             <td>
                 <?= $rivi['palautettu'] ? htmlspecialchars($rivi['palautettu']) : "Ei palautettu" ?>
+            </td>
+            <td>
+                <?php if ($rivi['palautettu'] === null) { ?>
+                    <form method="POST">
+                        <input type="hidden" name="palauta_id" value="<?= $rivi['id'] ?>">
+                        <button type="submit">Palauta auto</button>
+                    </form>
+                <?php } else { ?>
+                    Palautettu
+                <?php } ?>
             </td>
         </tr>
         <?php } ?>
