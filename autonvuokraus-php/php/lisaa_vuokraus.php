@@ -27,6 +27,23 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     if ($aloituspvm > $lopetuspvm) {
         $viesti = "Loppupäivä ei voi olla ennen alkupäivää.";
     } else {
+        // Tarkistetaan, onko auto jo varattu kyseiselle ajalle
+        $sql_tarkistus = "SELECT id FROM sopimus
+                        WHERE autoid = ?
+                        AND palautettu IS NULL
+                        AND aloituspvm <= ?
+                        AND lopetuspvm >= ?";
+
+        $tarkistus = $yhteys->prepare($sql_tarkistus);
+        $tarkistus->bind_param("iss", $autoid, $lopetuspvm, $aloituspvm);
+        $tarkistus->execute();
+
+        $varaus_loytyi = $tarkistus->get_result()->num_rows > 0;
+        $tarkistus->close();
+
+        if ($varaus_loytyi) {
+            $viesti = "Auto on jo varattu kyseiselle ajalle.";
+        } else {
 
         $sql = "INSERT INTO sopimus
                 (asiakasid, autoid, aloituspvm, lopetuspvm)
@@ -43,12 +60,23 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         );
 
         if ($stmt->execute()) {
+
+            // Merkitään auto varatuksi
+            $paivitys = $yhteys->prepare(
+                "UPDATE auto SET onkovapaa = 0 WHERE id = ?"
+            );
+
+            $paivitys->bind_param("i", $autoid);
+            $paivitys->execute();
+            $paivitys->close();
+
             $viesti = "Vuokraus tallennettiin onnistuneesti!";
         } else {
             $viesti = "Vuokrauksen tallentaminen epäonnistui: " . $stmt->error;
         }
 
         $stmt->close();
+        }
     }
 }
 ?>
