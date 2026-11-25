@@ -57,63 +57,71 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         }
     }
 }
+// Haetaan vuokraukset pudotusvalikkoon
+$vuokraukset = $yhteys->query(
+    "SELECT
+        sopimus.id,
+        auto.valmistaja,
+        auto.malli,
+        auto.rekno,
+        asiakas.etunimi,
+        asiakas.sukunimi
+     FROM sopimus
+     JOIN auto ON sopimus.autoid = auto.id
+     JOIN asiakas ON sopimus.asiakasid = asiakas.id
+     ORDER BY sopimus.aloituspvm DESC"
+);
 ?>
 
 <!DOCTYPE html>
 <html lang="fi">
 <head>
     <meta charset="UTF-8">
-    <title>Poista vuokraus</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Poista vuokraus | AutoHub</title>
     <link rel="stylesheet" href="../css/style.css">
 </head>
 <body>
 
-<header>
-    <h1>Autonvuokraus</h1>
+<header class="site-header">
+    <a href="../index.php" class="logo">AUTO<span>HUB</span></a>
+
+    <nav>
+        <a href="../index.php">Etusivu</a>
+        <a href="katsele_autoja.php">Autot</a>
+        <a href="lisaa_auto.php">Lisää auto</a>
+        <a href="katsele_asiakkaita.php">Asiakkaat</a>
+        <a href="lisaa_asiakas.php">Lisää asiakas</a>
+        <a href="katsele_vuokrauksia.php">Vuokraukset</a>
+        <a href="lisaa_vuokraus.php">Uusi vuokraus</a>
+        <a href="poista_vuokraus.php">Poista vuokraus</a>
+    </nav>
 </header>
 
-<nav>
-    <a href="../index.php">Etusivu</a>
-    <a href="katsele_autoja.php">Autot</a>
-    <a href="katsele_asiakkaita.php">Asiakkaat</a>
-    <a href="katsele_vuokrauksia.php">Vuokraukset</a>
-</nav>
-
 <main>
-    <h2>Poista vuokraus</h2>
+    <div class="content-container">
+        <p class="eyebrow">AUTOHUB / VARAUKSET</p>
+        <h1>Poista vuokraus</h1>
+        <p>Valitse poistettava vuokraus alla olevasta valikosta.</p>
 
-    <?php if ($virhe !== "") { ?>
-        <p class="viesti virhe">
-            <?= htmlspecialchars($virhe) ?>
-        </p>
-    <?php } ?>
+        <?php if ($virhe !== "") { ?>
+            <p class="viesti virhe">
+                <?= htmlspecialchars($virhe) ?>
+            </p>
+        <?php } ?>
 
-    <?php if ($viesti !== "") { ?>
-        <p class="viesti">
-            <?= htmlspecialchars($viesti) ?>
-        </p>
-    <?php } ?>
+        <?php if ($viesti !== "") { ?>
+            <p class="viesti">
+                <?= htmlspecialchars($viesti) ?>
+            </p>
+        <?php } ?>
 
-    <?php
-    // Haetaan vuokraukset valikkoon
-    $sql = "SELECT s.id, s.aloituspvm, s.lopetuspvm,
-                   a.etunimi, a.sukunimi,
-                   au.valmistaja, au.malli, au.rekno
-            FROM sopimus s
-            JOIN asiakas a ON s.asiakasid = a.id
-            JOIN auto au ON s.autoid = au.id
-            ORDER BY s.aloituspvm DESC";
+        <form method="POST"
+              onsubmit="return confirm('Haluatko varmasti poistaa tämän vuokrauksen?');">
 
-    $vuokraukset = $yhteys->query($sql);
-    ?>
+            <label>Poistettava vuokraus:</label>
 
-    <form method="POST"
-          onsubmit="return confirm('Haluatko varmasti poistaa tämän vuokrauksen?');">
-
-        <p>
-            <label>Valitse poistettava vuokraus:</label>
-
-            <select name="sopimusid">
+            <select name="sopimusid" required>
                 <option value="0">-- Valitse vuokraus --</option>
 
                 <?php while ($rivi = $vuokraukset->fetch_assoc()) { ?>
@@ -127,13 +135,18 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                         ) ?>
                     </option>
                 <?php } ?>
-
             </select>
-        </p>
 
-        <button type="submit">Poista vuokraus</button>
-    </form>
+            <button type="submit">Poista vuokraus</button>
+        </form>
+
+        <p><a href="katsele_vuokrauksia.php">← Takaisin vuokrauksiin</a></p>
+    </div>
 </main>
+
+<footer class="site-footer">
+    <p>© 2026 AutoHub – Helppoa autonvuokrausta</p>
+</footer>
 
 </body>
 </html>

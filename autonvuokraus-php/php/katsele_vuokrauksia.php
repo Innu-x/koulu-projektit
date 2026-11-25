@@ -66,72 +66,89 @@ $sql = "SELECT
 
 $tulos = $yhteys->query($sql);
 ?>
+
 <!DOCTYPE html>
 <html lang="fi">
 <head>
     <meta charset="UTF-8">
-    <title>Vuokraukset</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vuokraukset | AutoHub</title>
     <link rel="stylesheet" href="../css/style.css">
 </head>
 <body>
 
-<header>
-    <h1>Autonvuokraus</h1>
+<header class="site-header">
+    <a href="../index.php" class="logo">AUTO<span>HUB</span></a>
+
+    <nav>
+        <a href="../index.php">Etusivu</a>
+        <a href="katsele_autoja.php">Autot</a>
+        <a href="lisaa_auto.php">Lisää auto</a>
+        <a href="katsele_asiakkaita.php">Asiakkaat</a>
+        <a href="lisaa_asiakas.php">Lisää asiakas</a>
+        <a href="katsele_vuokrauksia.php">Vuokraukset</a>
+        <a href="lisaa_vuokraus.php">Uusi vuokraus</a>
+        <a href="poista_vuokraus.php">Poista vuokraus</a>
+    </nav>
 </header>
 
-<nav>
-    <a href="../index.php">Etusivu</a>
-    <a href="katsele_autoja.php">Autot</a>
-    <a href="katsele_asiakkaita.php">Asiakkaat</a>
-    <a href="katsele_vuokrauksia.php">Vuokraukset</a>
-    <a href="lisaa_asiakas.php">Lisää asiakas</a>
-</nav>
-
 <main>
-    <h2>Vuokraukset</h2>
+    <p class="eyebrow">AUTOHUB / VARAUKSET</p>
+    <h1>Vuokrausten hallinta</h1>
+    <p>Seuraa vuokrauksia ja merkitse autot palautetuiksi.</p>
+
     <?php if ($viesti !== "") { ?>
-        <p><?= htmlspecialchars($viesti) ?></p>
+        <p class="viesti"><?= htmlspecialchars($viesti) ?></p>
     <?php } ?>
 
-    <table>
-        <tr>
-            <th>Asiakas</th>
-            <th>Auto</th>
-            <th>Rekisterinumero</th>
-            <th>Alkupäivä</th>
-            <th>Loppupäivä</th>
-            <th>Palautettu</th>
-            <th>Toiminnot</th>
-        </tr>
+    <div class="table-container">
+        <table>
+            <tr>
+                <th>Asiakas</th>
+                <th>Auto</th>
+                <th>Rekisterinumero</th>
+                <th>Alkupäivä</th>
+                <th>Loppupäivä</th>
+                <th>Palautettu</th>
+                <th>Toiminnot</th>
+            </tr>
 
-        <?php while ($rivi = $tulos->fetch_assoc()) { ?>
-        <tr>
-            <td>
-                <?= htmlspecialchars($rivi['etunimi'] . " " . $rivi['sukunimi']) ?>
-            </td>
-            <td>
-                <?= htmlspecialchars($rivi['valmistaja'] . " " . $rivi['malli']) ?>
-            </td>
-            <td><?= htmlspecialchars($rivi['rekno']) ?></td>
-            <td><?= htmlspecialchars($rivi['aloituspvm']) ?></td>
-            <td><?= htmlspecialchars($rivi['lopetuspvm']) ?></td>
-            <td>
-                <?= $rivi['palautettu'] ? htmlspecialchars($rivi['palautettu']) : "Ei palautettu" ?>
-            </td>
-            <td>
-                <?php if ($rivi['palautettu'] === null) { ?>
-                    <form method="POST">
-                        <input type="hidden" name="palauta_id" value="<?= $rivi['id'] ?>">
-                        <button type="submit">Palauta auto</button>
-                    </form>
-                <?php } else { ?>
-                    Palautettu
-                <?php } ?>
-            </td>
-        </tr>
-        <?php } ?>
-    </table>
+            <?php while ($rivi = $tulos->fetch_assoc()) { ?>
+            <tr>
+                <td>
+                    <?= htmlspecialchars($rivi['etunimi'] . " " . $rivi['sukunimi']) ?>
+                </td>
+                <td>
+                    <?= htmlspecialchars($rivi['valmistaja'] . " " . $rivi['malli']) ?>
+                </td>
+                <td><?= htmlspecialchars($rivi['rekno']) ?></td>
+                <td><?= htmlspecialchars($rivi['aloituspvm']) ?></td>
+                <td><?= htmlspecialchars($rivi['lopetuspvm']) ?></td>
+                <td>
+                    <?= $rivi['palautettu'] ? htmlspecialchars($rivi['palautettu']) : "Ei palautettu" ?>
+                </td>
+                <td>
+                    <?php if ($rivi['palautettu'] === null) { ?>
+                        <form method="POST">
+                            <input type="hidden" name="palauta_id"
+                                   value="<?= (int)$rivi['id'] ?>">
+                            <button type="submit">Palauta auto</button>
+                        </form>
+                    <?php } else { ?>
+                        Palautettu
+                    <?php } ?>
+                </td>
+            </tr>
+            <?php } ?>
+        </table>
+    </div>
+
+    <p><a href="lisaa_vuokraus.php">+ Lisää uusi vuokraus</a></p>
 </main>
+
+<footer class="site-footer">
+    <p>© 2026 AutoHub – Helppoa autonvuokrausta</p>
+</footer>
 
 </body>
 </html>

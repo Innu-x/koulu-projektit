@@ -1,42 +1,120 @@
-/* Perustyylit */
+
+/* AUTOHUB – YLEISET TYYLIT */
+
+* {
+    box-sizing: border-box;
+}
+
 body {
+    margin: 0;
+    padding: 25px;
     font-family: Arial, sans-serif;
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: 20px;
-    background: url('../images/background.jpg') no-repeat center center fixed;
-    background-size: cover;
-    min-height: 100vh;
+    background-color: #EAF4FC;
+    color: #102A43;
+    line-height: 1.6;
 }
 
-/* Etusivun navigaatiolaatikko */
+/* YLÄPALKKI JA NAVIGOINTI */
+
+header {
+    background-color: #102A43;
+    color: #FFFFFF;
+    padding: 25px 5%;
+    border-radius: 12px 12px 0 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+header h1 {
+    color: #FFFFFF;
+    margin: 0;
+}
+
+.site-header {
+    background-color: #102A43;
+}
+
+.logo {
+    color: #FFFFFF;
+    text-decoration: none;
+    font-size: 26px;
+    font-weight: bold;
+    letter-spacing: 1px;
+}
+
+.logo span {
+    color: #8ED8F8;
+}
+
+
+/* Navigaatio */
+nav {
+    background-color: #102A43;
+    padding: 15px 20px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+}
+
+nav a {
+    color: #8ED8F8;
+    text-decoration: none;
+    padding: 11px 18px;
+    border-radius: 8px;
+    font-weight: bold;
+    transition: background-color 0.2s, color 0.2s;
+}
+
+nav a:hover {
+    background-color: #8ED8F8;
+    color: #102A43;
+    text-decoration: none;
+}
+
+
+/* SISÄLTÖALUE */
+
+main {
+    background-color: rgba(234, 244, 252, 0.55);
+    padding: 35px;
+    min-height: 400px;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(16, 42, 67, 0.08);
+}
+
+/* Etusivulla taustakuva saa näkyä */
+main.home-page {
+    background-color: transparent;
+    box-shadow: none;
+}
+
 .content-container {
-    max-width: 400px;  /* Muutettu tämä kapeammaksi */
-    margin: 0 auto;    /* Keskittää laatikon */
-    background-color: rgba(211, 237, 63, 0.9);
-    padding: 20px;
-    border-radius: 5px;
-    box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    max-width: 500px;
+    margin: 30px auto;
+    background-color: #FFFFFF;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(16, 42, 67, 0.08);
 }
 
-/* Otsikot */
-h1, h2 {
-    color: #333;
+/* OTSIKOT JA LINKIT */
+
+h1, h2, h3 {
+    color: #102A43;
     margin-bottom: 20px;
 }
 
-/* Navigaatiolinkit */
-ul {
-    list-style: none;
-    padding: 0;
-}
-
-ul li {
-    margin-bottom: 10px;
+h2 {
+    border-bottom: 2px solid #8ED8F8;
+    padding-bottom: 10px;
 }
 
 a {
-    color: #0066cc;
+    color: #8ED8F8;
     text-decoration: none;
 }
 
@@ -44,42 +122,51 @@ a:hover {
     text-decoration: underline;
 }
 
-/* Taulukot */
+/* TAULUKOT */
+
 table {
     width: 100%;
     border-collapse: collapse;
     margin: 20px 0;
-    background-color: white;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    background-color: #FFFFFF;
+    box-shadow: 0 2px 8px rgba(16, 42, 67, 0.08);
 }
 
 th, td {
-    border: 1px solid #ddd;
+    border: 1px solid #DCE8F2;
     padding: 12px;
     text-align: left;
 }
 
 th {
-    background-color: #f8f8f8;
+    background-color: #102A43;
+    color: #FFFFFF;
     font-weight: bold;
 }
 
 tr:nth-child(even) {
-    background-color: #f9f9f9;
+    background-color: #F2F7FB;
 }
 
-/* Lomakkeiden tyylit */
+tr:hover {
+    background-color: #EAF4FC;
+}
+
+/* LOMAKKEET */
+
 form {
-    background-color: white;
-    padding: 20px;
-    border-radius: 5px;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    background-color: #FFFFFF;
+    padding: 22px;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(16, 42, 67, 0.08);
 }
 
 label {
     display: inline-block;
     width: 150px;
-    margin-bottom: 5px;
+    margin-bottom: 8px;
+    font-weight: bold;
+    color: #102A43;
 }
 
 input[type="text"],
@@ -89,71 +176,60 @@ input[type="date"],
 input[type="number"],
 select {
     width: 300px;
-    padding: 8px;
-    margin-bottom: 10px;
-    border: 1px solid #ddd;
-    border-radius: 4px;
+    max-width: 100%;
+    padding: 10px;
+    margin-bottom: 14px;
+    border: 1px solid #B8CCDC;
+    border-radius: 6px;
+    font-size: 15px;
+    color: #102A43;
+    background-color: #FFFFFF;
 }
 
+input:focus,
+select:focus {
+    outline: 2px solid #8ED8F8;
+    border-color: #287C91;
+}
+
+/* PAINIKKEET */
+
+button,
 input[type="submit"] {
-    background-color: #0066cc;
-    color: white;
-    padding: 10px 20px;
+    background-color: #287C91;
+    color: #FFFFFF;
+    padding: 11px 20px;
     border: none;
-    border-radius: 4px;
+    border-radius: 6px;
     cursor: pointer;
-}
-
-input[type="submit"]:hover {
-    background-color: #0052a3;
-}
-
-/* Responsiivisuus */
-@media (max-width: 768px) {
-    body {
-        padding: 10px;
-    }
-    
-    input[type="text"],
-    input[type="tel"],
-    input[type="email"],
-    input[type="date"],
-    input[type="number"],
-    select {
-        width: 100%;
-    }
-}
-
-/* Vesileima */
-body::after {
-    content: "Local Note: this is a school project only !!!";
-    position: fixed;
-    bottom: 20px;
-    left: 0;
-    right: 0;
-    text-align: center;
-    font-size: 36px;  /* Isompi fontti */
-    color: rgba(255, 0, 0, 0.7);  /* Punainen väri, vähemmän läpikuultava */
+    font-size: 15px;
     font-weight: bold;
-    z-index: -1;
-    text-transform: uppercase;  /* Isot kirjaimet */
+    transition: background-color 0.2s;
 }
 
-/* Viestit (onnistumiset ja virheet) */
+button:hover,
+input[type="submit"]:hover {
+    background-color: #1D6072;
+}
+
+/* VIESTIT */
+
 .viesti {
-    background-color: #e6f4e6;
-    border: 1px solid #5cb85c;
-    border-radius: 4px;
-    padding: 10px 15px;
+    background-color: #E6F4ED;
+    border: 1px solid #6BB58A;
+    border-radius: 6px;
+    padding: 12px 15px;
+    margin: 15px 0;
 }
 
 .viesti.virhe {
-    background-color: #fdeaea;
-    border: 1px solid #d9534f;
-    color: #a94442;
+    background-color: #FDEAEA;
+    border: 1px solid #D9534F;
+    color: #A94442;
 }
 
-/* Taulukon sisällä olevat Poista- ja Palauta-lomakkeet: ei omaa laatikkoa */
+/* TAULUKON SISÄISET PAINIKKEET */
+
 td form {
     display: inline;
     padding: 0;
@@ -162,11 +238,267 @@ td form {
 }
 
 td input[type="submit"] {
-    padding: 5px 10px;
+    padding: 6px 12px;
 }
 
-/* Autojen kuvat taulukossa */
-table img {
-    width: 100px;
-    height: auto;
+/* AUTOJEN KUVAT */
+
+table img,
+.auto-kuva {
+    width: 140px;
+    height: 90px;
+    object-fit: cover;
+    border-radius: 8px;
+    display: block;
+}
+/* Octavian ja Ceedin kuvien rajauksen säätö */
+
+img[src*="octavia.jpg"],
+img[src*="ceed.jpg"] {
+    object-position: center 65%;
+}
+
+/* ETUSIVUN PÄÄKUVA */
+
+.hero-image {
+    width: 100%;
+    overflow: hidden;
+    border-radius: 12px;
+}
+
+.hero-image img {
+    width: 100%;
+    height: 100%;
+    min-height: 350px;
+    object-fit: cover;
+    display: block;
+}
+
+/* ALA­PALKKI */
+
+footer {
+    background-color: #102A43;
+    color: #FFFFFF;
+    text-align: center;
+    padding: 22px;
+    margin-top: 25px;
+    border-radius: 8px;
+}
+
+/* MOBIILINÄKYMÄ */
+
+@media (max-width: 768px) {
+    body {
+        padding: 10px;
+    }
+
+    header {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    nav {
+        justify-content: center;
+    }
+
+    nav a {
+        text-align: center;
+    }
+
+    main {
+        padding: 18px;
+        overflow-x: auto;
+    }
+
+    label {
+        display: block;
+        width: 100%;
+    }
+
+    input[type="text"],
+    input[type="tel"],
+    input[type="email"],
+    input[type="date"],
+    input[type="number"],
+    select {
+        width: 100%;
+    }
+
+    .hero-image img {
+        min-height: 220px;
+    }
+}
+
+
+/* ETUSIVUN AUTOTAUSTA */
+
+main.home-page {
+    position: relative;
+    border-radius: 12px;
+    background-image:
+        linear-gradient(
+            rgba(16, 42, 67, 0.55),
+            rgba(16, 42, 67, 0.55)
+        ),
+        url("../images/corolla.jpg");
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+    color: #FFFFFF;
+}
+
+.home-page h1,
+.home-page h2,
+.home-page h3,
+.home-page p {
+    color: #FFFFFF;
+}
+
+.hero-background {
+    display: none;
+}
+
+/* Ylä- ja alapalkin yhtenäiset välit */
+
+.site-header {
+    margin-bottom: 20px;
+    border-radius: 12px;
+}
+
+.site-footer {
+    margin-top: 20px;
+    border-radius: 12px;
+}
+
+/* ETUSIVUN TOIMINTOKORTIT */
+
+.quick-links {
+    margin-top: 45px;
+    padding: 30px;
+    background: transparent;
+    border-radius: 14px;
+}
+
+.quick-links .section-heading {
+    margin-bottom: 25px;
+}
+
+.quick-links .section-heading p {
+    color:  #287C91;
+}
+
+.action-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+}
+
+.action-card {
+    display: flex;
+    flex-direction: column;
+    padding: 25px;
+    background-color: #FFFFFF;
+    border: 1px solid #DCE8F2;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px rgba(16, 42, 67, 0.08);
+    color: #102A43;
+    text-decoration: none;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.action-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 7px 18px rgba(16, 42, 67, 0.15);
+    text-decoration: none;
+}
+
+.action-card .card-number {
+    color: #287C91;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.action-card .card-icon {
+    font-size: 30px;
+    margin: 12px 0;
+}
+
+.action-card h3 {
+    margin: 5px 0 10px;
+    color: #102A43;
+}
+
+.action-card p {
+    color: #52677A;
+    flex-grow: 1;
+}
+
+.action-card .card-link {
+    color: #287C91;
+    font-weight: bold;
+    margin-top: 15px;
+}
+
+/* Pienemmät näytöt */
+
+@media (max-width: 900px) {
+    .action-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 550px) {
+    .action-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .quick-links {
+        padding: 18px;
+    }
+}
+.quick-links .eyebrow,
+
+.quick-links .section-heading p {
+    color: #8ED8F8;
+}
+.table-container {
+    width: 100%;
+    overflow-x: auto;
+}
+/* YHTEINEN TAUSTAKUVA KAIKILLE SIVUILLE */
+
+body {
+    background-image:
+        linear-gradient(
+            rgba(234, 244, 252, 0.82),
+            rgba(234, 244, 252, 0.82)
+        ),
+        url("../images/corolla.jpg");
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+}
+/* Takaisin-linkit */
+.content-container > p > a {
+    color: #102A43;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.content-container > p > a:hover {
+    color: #287C91;
+    text-decoration: underline;
+}
+/* LISÄÄ UUSI -LINKIT */
+main a[href*="lisaa_"] {
+    color: #102A43;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+main a[href*="lisaa_"]:hover {
+    color: #287C91;
+    text-decoration: underline;
 }

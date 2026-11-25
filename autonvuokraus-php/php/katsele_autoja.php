@@ -51,60 +51,107 @@ $tulos = $yhteys->query($sql);
 <html lang="fi">
 <head>
     <meta charset="UTF-8">
-    <title>Autot</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Autot | AutoHub</title>
     <link rel="stylesheet" href="../css/style.css">
 </head>
 <body>
 
-<header>
-    <h1>Autonvuokraus</h1>
+<header class="site-header">
+    <a href="../index.php" class="logo">AUTO<span>HUB</span></a>
+
+    <nav>
+        <a href="../index.php">Etusivu</a>
+        <a href="katsele_autoja.php">Autot</a>
+        <a href="lisaa_auto.php">Lisää auto</a>
+        <a href="katsele_asiakkaita.php">Asiakkaat</a>
+        <a href="lisaa_asiakas.php">Lisää asiakas</a>
+        <a href="katsele_vuokrauksia.php">Vuokraukset</a>
+        <a href="lisaa_vuokraus.php">Uusi vuokraus</a>
+        <a href="poista_vuokraus.php">Poista vuokraus</a>
+    </nav>
 </header>
 
-<nav>
-    <a href="../index.php">Etusivu</a>
-    <a href="katsele_autoja.php">Autot</a>
-    <a href="katsele_asiakkaita.php">Asiakkaat</a>
-    <a href="katsele_vuokrauksia.php">Vuokraukset</a>
-</nav>
-
 <main>
-    <h2>Autot</h2>
-    <p><?php echo htmlspecialchars($viesti); ?></p>
+    <p class="eyebrow">AUTOHUB / AUTOKALUSTO</p>
+    <h1>Autojen hallinta</h1>
+    <p>Tutustu autovalikoimaan ja hallitse vuokra-autojasi.</p>
 
-    <table>
-        <tr>
-            <th>Rekisterinumero</th>
-            <th>Valmistaja</th>
-            <th>Malli</th>
-            <th>Vaihteisto</th>
-            <th>Moottori</th>
-            <th>Istumapaikat</th>
-            <th>Hinta / päivä</th>
-            <th>Saatavuus</th>
-            <th>Toiminnot</th>
-        </tr>
+    <?php if ($viesti !== "") { ?>
+        <p class="viesti">
+            <?= htmlspecialchars($viesti) ?>
+        </p>
+    <?php } ?>
 
-        <?php while ($rivi = $tulos->fetch_assoc()) { ?>
-        <tr>
-            <td><?= htmlspecialchars($rivi['rekno']) ?></td>
-            <td><?= htmlspecialchars($rivi['valmistaja']) ?></td>
-            <td><?= htmlspecialchars($rivi['malli']) ?></td>
-            <td><?= $rivi['onkoautomaatti'] ? "Automaatti" : "Manuaali" ?></td>
-            <td><?= htmlspecialchars($rivi['moottori']) ?></td>
-            <td><?= (int)$rivi['istumapaikat'] ?></td>
-            <td><?= number_format($rivi['hinta'], 2, ',', ' ') ?> €</td>
-            <td><?= $rivi['onkovapaa'] ? "Vapaa" : "Vuokrattu" ?></td>
-            <td>
-                <form method="POST" onsubmit="return confirm('Haluatko varmasti poistaa tämän auton?');">
-                    <input type="hidden" name="poista_id" value="<?= (int)$rivi['id'] ?>">
-                    <button type="submit">Poista</button>
-                </form>
-            </td>
-        </tr>
-        <?php } ?>
+    <div class="table-container">
+        <table>
+            <tr>
+                <th>Rekisterinumero</th>
+                <th>Kuva</th>
+                <th>Valmistaja</th>
+                <th>Malli</th>
+                <th>Vaihteisto</th>
+                <th>Moottori</th>
+                <th>Istumapaikat</th>
+                <th>Hinta / päivä</th>
+                <th>Saatavuus</th>
+                <th>Toiminnot</th>
+            </tr>
 
-    </table>
+            <?php while ($rivi = $tulos->fetch_assoc()) { ?>
+            <tr>
+                <td><?= htmlspecialchars($rivi['rekno']) ?></td>
+
+                <td>
+                    <?php
+                    $kuvat = [
+                        "Corolla" => "corolla.jpg",
+                        "Octavia" => "octavia.jpg",
+                        "Focus" => "focus.jpg",
+                        "Yaris" => "yaris.jpg",
+                        "320" => "320.jpg",
+                        "Qashqai" => "qashqai.jpg",
+                        "Ceed" => "ceed.jpg"
+                    ];
+
+                    $malli = $rivi['malli'];
+                    $kuva = $kuvat[$malli] ?? "";
+                    ?>
+
+                    <?php if ($kuva !== "") { ?>
+                        <img src="../images/<?= htmlspecialchars($kuva) ?>"
+                             alt="<?= htmlspecialchars($malli) ?>"
+                             class="auto-kuva">
+                    <?php } ?>
+                </td>
+
+                <td><?= htmlspecialchars($rivi['valmistaja']) ?></td>
+                <td><?= htmlspecialchars($rivi['malli']) ?></td>
+                <td><?= $rivi['onkoautomaatti'] ? "Automaatti" : "Manuaali" ?></td>
+                <td><?= htmlspecialchars($rivi['moottori']) ?></td>
+                <td><?= (int)$rivi['istumapaikat'] ?></td>
+                <td><?= number_format($rivi['hinta'], 2, ',', ' ') ?> €</td>
+                <td><?= $rivi['onkovapaa'] ? "Vapaa" : "Vuokrattu" ?></td>
+
+                <td>
+                    <form method="POST"
+                          onsubmit="return confirm('Haluatko varmasti poistaa tämän auton?');">
+                        <input type="hidden" name="poista_id"
+                               value="<?= (int)$rivi['id'] ?>">
+                        <button type="submit">Poista</button>
+                    </form>
+                </td>
+            </tr>
+            <?php } ?>
+        </table>
+    </div>
+
+    <p><a href="lisaa_auto.php">+ Lisää uusi auto</a></p>
 </main>
+
+<footer class="site-footer">
+    <p>© 2026 AutoHub – Helppoa autonvuokrausta</p>
+</footer>
 
 </body>
 </html>

@@ -58,59 +58,74 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     }
 }
 ?>
+
 <!DOCTYPE html>
 <html lang="fi">
 <head>
     <meta charset="UTF-8">
-    <title>Lisää asiakas</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lisää asiakas | AutoHub</title>
     <link rel="stylesheet" href="../css/style.css">
 </head>
 <body>
 
-<header>
-    <h1>Autonvuokraus</h1>
+<header class="site-header">
+    <a href="../index.php" class="logo">AUTO<span>HUB</span></a>
+
+    <nav>
+        <a href="../index.php">Etusivu</a>
+        <a href="katsele_autoja.php">Autot</a>
+        <a href="lisaa_auto.php">Lisää auto</a>
+        <a href="katsele_asiakkaita.php">Asiakkaat</a>
+        <a href="lisaa_asiakas.php">Lisää asiakas</a>
+        <a href="katsele_vuokrauksia.php">Vuokraukset</a>
+        <a href="lisaa_vuokraus.php">Uusi vuokraus</a>
+        <a href="poista_vuokraus.php">Poista vuokraus</a>
+    </nav>
 </header>
 
-<nav>
-    <a href="../index.php">Etusivu</a>
-    <a href="katsele_autoja.php">Autot</a>
-    <a href="katsele_asiakkaita.php">Asiakkaat</a>
-    <a href="katsele_vuokrauksia.php">Vuokraukset</a>
-    <a href="lisaa_asiakas.php">Lisää asiakas</a>
-</nav>
-
 <main>
-    <h2>Lisää uusi asiakas</h2>
+    <div class="content-container">
+        <p class="eyebrow">AUTOHUB / ASIAKASTIEDOT</p>
+        <h1>Lisää uusi asiakas</h1>
+        <p>Syötä uuden asiakkaan tiedot järjestelmään.</p>
 
-    <?php if ($viesti !== "") { ?>
-        <p><?= htmlspecialchars($viesti) ?></p>
-    <?php } ?>
+        <?php if ($viesti !== "") { ?>
+            <p class="viesti"><?= htmlspecialchars($viesti) ?></p>
+        <?php } ?>
 
-    <form method="POST">
-        <label>Etunimi</label>
-        <input type="text" name="etunimi" required>
+        <form method="POST">
+            <label>Etunimi</label>
+            <input type="text" name="etunimi" required>
 
-        <label>Sukunimi</label>
-        <input type="text" name="sukunimi" required>
+            <label>Sukunimi</label>
+            <input type="text" name="sukunimi" required>
 
-        <label>Katuosoite</label>
-        <input type="text" name="katuosoite" required>
+            <label>Katuosoite</label>
+            <input type="text" name="katuosoite" required>
 
-        <label>Postitoimipaikka</label>
-        <input type="text" name="postitoimipaikka" required>
+            <label>Postitoimipaikka</label>
+            <input type="text" name="postitoimipaikka" required>
 
-        <label>Puhelin</label>
-        <input type="tel" name="puhelin" required>
+            <label>Puhelin</label>
+            <input type="tel" name="puhelin" required>
 
-        <label>Syntymäaika</label>
-        <input type="date" name="saika" required>
+            <label>Syntymäaika</label>
+            <input type="date" name="saika" required>
 
-        <label>Sähköposti</label>
-        <input type="text" name="email" required>
+            <label>Sähköposti</label>
+            <input type="email" name="email" required>
 
-        <button type="submit">Lisää asiakas</button>
-    </form>
+            <button type="submit">Lisää asiakas</button>
+        </form>
+
+        <p><a href="katsele_asiakkaita.php">← Takaisin asiakkaisiin</a></p>
+    </div>
 </main>
+
+<footer class="site-footer">
+    <p>© 2026 AutoHub – Helppoa autonvuokrausta</p>
+</footer>
 
 </body>
 </html>

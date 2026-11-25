@@ -108,63 +108,76 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 <html lang="fi">
 <head>
     <meta charset="UTF-8">
-    <title>Lisää vuokraus</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Uusi vuokraus | AutoHub</title>
     <link rel="stylesheet" href="../css/style.css">
 </head>
 <body>
 
-<header>
-    <h1>Autonvuokraus</h1>
+<header class="site-header">
+    <a href="../index.php" class="logo">AUTO<span>HUB</span></a>
+
+    <nav>
+        <a href="../index.php">Etusivu</a>
+        <a href="katsele_autoja.php">Autot</a>
+        <a href="lisaa_auto.php">Lisää auto</a>
+        <a href="katsele_asiakkaita.php">Asiakkaat</a>
+        <a href="lisaa_asiakas.php">Lisää asiakas</a>
+        <a href="katsele_vuokrauksia.php">Vuokraukset</a>
+        <a href="lisaa_vuokraus.php">Uusi vuokraus</a>
+        <a href="poista_vuokraus.php">Poista vuokraus</a>
+    </nav>
 </header>
 
-<nav>
-    <a href="../index.php">Etusivu</a>
-    <a href="katsele_autoja.php">Autot</a>
-    <a href="katsele_asiakkaita.php">Asiakkaat</a>
-    <a href="katsele_vuokrauksia.php">Vuokraukset</a>
-    <a href="lisaa_asiakas.php">Lisää asiakas</a>
-    <a href="lisaa_vuokraus.php">Lisää vuokraus</a>
-</nav>
-
 <main>
-    <h2>Lisää uusi vuokraus</h2>
+    <div class="content-container">
+        <p class="eyebrow">AUTOHUB / VARAUKSET</p>
+        <h1>Uusi vuokraus</h1>
+        <p>Valitse asiakas, auto ja vuokrauksen ajankohta.</p>
 
-    <?php if ($viesti !== "") { ?>
-        <p><?= htmlspecialchars($viesti) ?></p>
-    <?php } ?>
+        <?php if ($viesti !== "") { ?>
+            <p class="viesti"><?php echo htmlspecialchars($viesti); ?></p>
+        <?php } ?>
 
-    <form method="POST">
+        <form method="POST">
 
-        <label>Asiakas</label>
-        <select name="asiakasid" required>
-            <option value="">Valitse asiakas</option>
-            <?php while ($asiakas = $asiakkaat->fetch_assoc()) { ?>
-                <option value="<?= $asiakas['id'] ?>">
-                    <?= htmlspecialchars($asiakas['etunimi'] . " " . $asiakas['sukunimi']) ?>
-                </option>
-            <?php } ?>
-        </select>
+            <label>Asiakas</label>
+            <select name="asiakasid" required>
+                <option value="">Valitse asiakas</option>
+                <?php while ($asiakas = $asiakkaat->fetch_assoc()) { ?>
+                    <option value="<?= $asiakas['id'] ?>">
+                        <?= htmlspecialchars($asiakas['etunimi'] . " " . $asiakas['sukunimi']) ?>
+                    </option>
+                <?php } ?>
+            </select>
 
-        <label>Auto</label>
-        <select name="autoid" required>
-            <option value="">Valitse auto</option>
-            <?php while ($auto = $autot->fetch_assoc()) { ?>
-                <option value="<?= $auto['id'] ?>">
-                    <?= htmlspecialchars($auto['valmistaja'] . " " . $auto['malli'] . " (" . $auto['rekno'] . ")") ?>
-                </option>
-            <?php } ?>
-        </select>
+            <label>Auto</label>
+            <select name="autoid" required>
+                <option value="">Valitse auto</option>
+                <?php while ($auto = $autot->fetch_assoc()) { ?>
+                    <option value="<?= $auto['id'] ?>">
+                        <?= htmlspecialchars($auto['valmistaja'] . " " . $auto['malli'] . " (" . $auto['rekno'] . ")") ?>
+                    </option>
+                <?php } ?>
+            </select>
 
-        <label>Vuokrauksen alkupäivä</label>
-        <input type="date" name="aloituspvm" required>
+            <label>Vuokrauksen alkupäivä</label>
+            <input type="date" name="aloituspvm" required>
 
-        <label>Vuokrauksen loppupäivä</label>
-        <input type="date" name="lopetuspvm" required>
+            <label>Vuokrauksen loppupäivä</label>
+            <input type="date" name="lopetuspvm" required>
 
-        <button type="submit">Tallenna vuokraus</button>
+            <button type="submit">Tallenna vuokraus</button>
 
-    </form>
+        </form>
+
+        <p><a href="katsele_vuokrauksia.php">← Takaisin vuokrauksiin</a></p>
+    </div>
 </main>
+
+<footer class="site-footer">
+    <p>© 2026 AutoHub – Helppoa autonvuokrausta</p>
+</footer>
 
 </body>
 </html>
