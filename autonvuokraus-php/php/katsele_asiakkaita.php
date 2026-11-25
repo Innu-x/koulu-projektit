@@ -4,6 +4,44 @@ error_reporting(E_ALL);
 
 require_once __DIR__ . "/db.php";
 
+$viesti = "";
+
+if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["poista_id"])) {
+
+    $poista_id = (int) $_POST["poista_id"];
+
+    // Tarkistetaan, onko asiakkaalla vuokrasopimuksia
+    $tarkistus = $yhteys->prepare(
+        "SELECT id FROM sopimus WHERE asiakasid = ?"
+    );
+
+    $tarkistus->bind_param("i", $poista_id);
+    $tarkistus->execute();
+
+    $onko_sopimuksia = $tarkistus->get_result()->num_rows > 0;
+    $tarkistus->close();
+
+    if ($onko_sopimuksia) {
+        $viesti = "Asiakasta ei voi poistaa, koska hänellä on vuokrasopimuksia.";
+    } else {
+
+        // Poistetaan asiakas tietokannasta
+        $poisto = $yhteys->prepare(
+            "DELETE FROM asiakas WHERE id = ?"
+        );
+
+        $poisto->bind_param("i", $poista_id);
+
+        if ($poisto->execute()) {
+            $viesti = "Asiakas poistettiin onnistuneesti!";
+        } else {
+            $viesti = "Asiakkaan poistaminen epäonnistui.";
+        }
+
+        $poisto->close();
+    }
+}
+
 $sql = "SELECT * FROM asiakas ORDER BY sukunimi, etunimi";
 $tulos = $yhteys->query($sql);
 ?>
@@ -29,6 +67,7 @@ $tulos = $yhteys->query($sql);
 
 <main>
     <h2>Asiakkaat</h2>
+    <p><?php echo htmlspecialchars($viesti); ?></p>
 
     <table>
         <tr>
@@ -39,6 +78,7 @@ $tulos = $yhteys->query($sql);
             <th>Puhelin</th>
             <th>Syntymäaika</th>
             <th>Sähköposti</th>
+            <th>Toiminnot</th>
         </tr>
 
         <?php while ($rivi = $tulos->fetch_assoc()) { ?>
@@ -50,6 +90,12 @@ $tulos = $yhteys->query($sql);
             <td><?= htmlspecialchars($rivi['puhelin']) ?></td>
             <td><?= htmlspecialchars($rivi['saika']) ?></td>
             <td><?= htmlspecialchars($rivi['email']) ?></td>
+            <td>
+                <form method="POST" onsubmit="return confirm('Haluatko varmasti poistaa tämän asiakkaan?');">
+                    <input type="hidden" name="poista_id" value="<?= (int)$rivi['id'] ?>">
+                    <button type="submit">Poista</button>
+                </form>
+            </td>
         </tr>
         <?php } ?>
     </table>

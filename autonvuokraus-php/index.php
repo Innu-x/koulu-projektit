@@ -15,6 +15,7 @@
     <nav>
         <a href="index.php">Etusivu</a>
         <a href="php/katsele_autoja.php">Autot</a>
+        <a href="php/lisaa_auto.php">Lisää auto</a>
         <a href="php/katsele_asiakkaita.php">Asiakkaat</a>
         <a href="php/katsele_vuokrauksia.php">Vuokraukset</a>
     </nav>
