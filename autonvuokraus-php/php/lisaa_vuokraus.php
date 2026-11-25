@@ -1,8 +1,10 @@
+
 <?php
 ini_set('display_errors', 1);
 error_reporting(E_ALL);
 
 require_once __DIR__ . "/db.php";
+require_once __DIR__ . "/viestit.php";
 
 // Haetaan asiakkaat pudotusvalikkoon
 $asiakkaat = $yhteys->query(
@@ -14,8 +16,7 @@ $autot = $yhteys->query(
     "SELECT id, valmistaja, malli, rekno FROM auto WHERE onkovapaa = 1"
 );
 
-
-$viesti = "";
+$virhe = "";
 
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
@@ -25,13 +26,13 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $lopetuspvm = $_POST["lopetuspvm"];
 
     if ($asiakasid === 0 || $autoid === 0 || $aloituspvm === "" || $lopetuspvm === "") {
-        $viesti = "Täytä kaikki kentät.";
+        $virhe = "Täytä kaikki kentät.";
 
     } elseif ($aloituspvm < date("Y-m-d")) {
-        $viesti = "Aloituspäivä ei voi olla menneisyydessä.";
+        $virhe = "Aloituspäivä ei voi olla menneisyydessä.";
 
     } elseif ($lopetuspvm < $aloituspvm) {
-        $viesti = "Loppupäivä ei voi olla ennen alkupäivää.";
+        $virhe = "Loppupäivä ei voi olla ennen alkupäivää.";
 
     } else {
 
@@ -46,63 +47,75 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         $vapaustarkistus->close();
 
         if (!$auto_vapaa) {
-            $viesti = "Auto ei ole vapaana.";
+            $virhe = "Auto ei ole vapaana.";
+
         } else {
 
             // Tarkistetaan, onko auto jo varattu kyseiselle ajalle
-        $sql_tarkistus = "SELECT id FROM sopimus
-                        WHERE autoid = ?
-                        AND palautettu IS NULL
-                        AND aloituspvm <= ?
-                        AND lopetuspvm >= ?";
+            $sql_tarkistus = "SELECT id FROM sopimus
+                            WHERE autoid = ?
+                            AND palautettu IS NULL
+                            AND aloituspvm <= ?
+                            AND lopetuspvm >= ?";
 
-        $tarkistus = $yhteys->prepare($sql_tarkistus);
-        $tarkistus->bind_param("iss", $autoid, $lopetuspvm, $aloituspvm);
-        $tarkistus->execute();
+            $tarkistus = $yhteys->prepare($sql_tarkistus);
+            $tarkistus->bind_param("iss", $autoid, $lopetuspvm, $aloituspvm);
+            $tarkistus->execute();
 
-        $varaus_loytyi = $tarkistus->get_result()->num_rows > 0;
-        $tarkistus->close();
+            $varaus_loytyi = $tarkistus->get_result()->num_rows > 0;
+            $tarkistus->close();
 
-        if ($varaus_loytyi) {
-            $viesti = "Auto on jo varattu kyseiselle ajalle.";
-        } else {
+            if ($varaus_loytyi) {
+                $virhe = "Auto on jo varattu kyseiselle ajalle.";
 
-        $sql = "INSERT INTO sopimus
-                (asiakasid, autoid, aloituspvm, lopetuspvm)
-                VALUES (?, ?, ?, ?)";
+            } else {
 
-        $stmt = $yhteys->prepare($sql);
+                $sql = "INSERT INTO sopimus
+                        (asiakasid, autoid, aloituspvm, lopetuspvm)
+                        VALUES (?, ?, ?, ?)";
 
-        $stmt->bind_param(
-            "iiss",
-            $asiakasid,
-            $autoid,
-            $aloituspvm,
-            $lopetuspvm
-        );
+                $stmt = $yhteys->prepare($sql);
 
-        if ($stmt->execute()) {
+                $stmt->bind_param(
+                    "iiss",
+                    $asiakasid,
+                    $autoid,
+                    $aloituspvm,
+                    $lopetuspvm
+                );
 
-            // Merkitään auto varatuksi
-            $paivitys = $yhteys->prepare(
-                "UPDATE auto SET onkovapaa = 0 WHERE id = ?"
-            );
+                if ($stmt->execute()) {
 
-            $paivitys->bind_param("i", $autoid);
-            $paivitys->execute();
-            $paivitys->close();
+                    // Merkitään auto varatuksi
+                    $paivitys = $yhteys->prepare(
+                        "UPDATE auto SET onkovapaa = 0 WHERE id = ?"
+                    );
 
-            $viesti = "Vuokraus tallennettiin onnistuneesti!";
-        } else {
-            $viesti = "Vuokrauksen tallentaminen epäonnistui: " . $stmt->error;
+                    $paivitys->bind_param("i", $autoid);
+
+                    if ($paivitys->execute()) {
+                        $paivitys->close();
+                        $stmt->close();
+
+                        header("Location: katsele_vuokrauksia.php?viesti=vuokraus_lisatty");
+                        exit();
+
+                    } else {
+                        $virhe = "Auton varaustilan päivittäminen epäonnistui: " . $paivitys->error;
+                        $paivitys->close();
+                        $stmt->close();
+                    }
+
+                } else {
+                    $virhe = "Vuokrauksen tallentaminen epäonnistui: " . $stmt->error;
+                    $stmt->close();
+                }
+            }
         }
-
-        $stmt->close();
-        }
-    }
     }
 }
 ?>
+
 
 <!DOCTYPE html>
 <html lang="fi">
@@ -136,7 +149,11 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         <p>Valitse asiakas, auto ja vuokrauksen ajankohta.</p>
 
         <?php if ($viesti !== "") { ?>
-            <p class="viesti"><?php echo htmlspecialchars($viesti); ?></p>
+            <p class="viesti"><?= htmlspecialchars($viesti) ?></p>
+        <?php } ?>
+
+        <?php if ($virhe !== "") { ?>
+            <p class="viesti"><?= htmlspecialchars($virhe) ?></p>
         <?php } ?>
 
         <form method="POST">

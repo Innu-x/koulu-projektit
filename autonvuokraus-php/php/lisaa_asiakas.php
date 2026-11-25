@@ -4,7 +4,7 @@ error_reporting(E_ALL);
 
 require_once __DIR__ . "/db.php";
 
-$viesti = "";
+$virhe = "";
 
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
@@ -24,14 +24,14 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         $saika === "" ||
         $email === ""
     ) {
-        $viesti = "Täytä kaikki kentät.";
+        $virhe = "Täytä kaikki kentät.";
     } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-        $viesti = "Sähköpostiosoite ei ole oikean muotoinen.";
+        $virhe = "Sähköpostiosoite ei ole oikean muotoinen.";
     } elseif ($saika > date("Y-m-d")) {
-        $viesti = "Syntymäaika ei voi olla tulevaisuudessa.";
+        $virhe = "Syntymäaika ei voi olla tulevaisuudessa.";
     }
 
-    if ($viesti === "") {
+    if ($virhe === "") {
     $sql = "INSERT INTO asiakas
             (etunimi, sukunimi, katuosoite, postitoimipaikka, puhelin, saika, email)
             VALUES (?, ?, ?, ?, ?, ?, ?)";
@@ -49,9 +49,11 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     );
 
     if ($stmt->execute()) {
-        $viesti = "Asiakas lisättiin onnistuneesti!";
+        $stmt->close();
+        header("Location: katsele_asiakkaita.php?viesti=asiakas_lisatty");
+        exit();
     } else {
-        $viesti = "Asiakkaan lisääminen epäonnistui: " . $stmt->error;
+        $virhe = "Asiakkaan lisääminen epäonnistui: " . $stmt->error;
     }
 
     $stmt->close();
@@ -90,8 +92,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         <h1>Lisää uusi asiakas</h1>
         <p>Syötä uuden asiakkaan tiedot järjestelmään.</p>
 
-        <?php if ($viesti !== "") { ?>
-            <p class="viesti"><?= htmlspecialchars($viesti) ?></p>
+        <?php if ($virhe !== "") { ?>
+            <p class="viesti"><?= htmlspecialchars($virhe) ?></p>
         <?php } ?>
 
         <form method="POST">

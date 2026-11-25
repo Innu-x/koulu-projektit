@@ -1,18 +1,22 @@
+
 <?php
+ini_set('display_errors', 1);
+error_reporting(E_ALL);
+
 require_once __DIR__ . "/db.php";
 
-$viesti = "";
+$virhe = "";
 
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
     // Auton tiedot lomakkeelta
-    $rekno = $_POST["rekno"];
-    $valmistaja = $_POST["valmistaja"];
-    $malli = $_POST["malli"];
-    $onkoautomaatti = $_POST["onkoautomaatti"];
-    $moottori = $_POST["moottori"];
-    $istumapaikat = $_POST["istumapaikat"];
-    $hinta = $_POST["hinta"];
+    $rekno = trim($_POST["rekno"]);
+    $valmistaja = trim($_POST["valmistaja"]);
+    $malli = trim($_POST["malli"]);
+    $onkoautomaatti = (int) $_POST["onkoautomaatti"];
+    $moottori = trim($_POST["moottori"]);
+    $istumapaikat = (int) $_POST["istumapaikat"];
+    $hinta = (float) $_POST["hinta"];
 
     // Tallennetaan auto tietokantaan
     $sql = "INSERT INTO auto
@@ -33,14 +37,17 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     );
 
     if ($stmt->execute()) {
-        $viesti = "Auto lisättiin onnistuneesti!";
+        $stmt->close();
+        header("Location: katsele_autoja.php?viesti=auto_lisatty");
+        exit();
     } else {
-        $viesti = "Auton lisääminen epäonnistui: " . $stmt->error;
+        $virhe = "Auton lisääminen epäonnistui: " . $stmt->error;
     }
 
     $stmt->close();
 }
 ?>
+
 
 <!DOCTYPE html>
 <html lang="fi">
@@ -73,8 +80,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         <h1>Lisää uusi auto</h1>
         <p>Syötä uuden auton tiedot autovalikoimaan.</p>
 
-        <?php if ($viesti !== "") { ?>
-            <p class="viesti"><?php echo htmlspecialchars($viesti); ?></p>
+        <?php if ($virhe !== "") { ?>
+            <p class="viesti"><?php echo htmlspecialchars($virhe); ?></p>
         <?php } ?>
 
         <form method="POST">

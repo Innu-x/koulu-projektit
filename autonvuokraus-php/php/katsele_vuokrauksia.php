@@ -32,15 +32,34 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["palauta_id"])) {
 
         if ($stmt->execute()) {
 
-            // Merkitään auto vapaaksi
-            $sql = "UPDATE auto SET onkovapaa = 1 WHERE id = ?";
+            // Haetaan auton muut palauttamattomat vuokraukset
             $autoid = (int) $sopimus["autoid"];
-            $auto_stmt = $yhteys->prepare($sql);
-            $auto_stmt->bind_param("i", $autoid);
-            $auto_stmt->execute();
-            $auto_stmt->close();
 
-            $viesti = "Auto palautettu onnistuneesti!";
+            $sql = "SELECT COUNT(*) AS maara
+                    FROM sopimus
+                    WHERE autoid = ?
+                    AND palautettu IS NULL";
+
+            $tarkistus = $yhteys->prepare($sql);
+            $tarkistus->bind_param("i", $autoid);
+            $tarkistus->execute();
+
+            $tulos = $tarkistus->get_result();
+            $rivi = $tulos->fetch_assoc();
+
+            $tarkistus->close();
+
+            // Vapautetaan auto vain, jos muita vuokrauksia ei ole
+            if ($rivi["maara"] == 0) {
+                $sql = "UPDATE auto SET onkovapaa = 1 WHERE id = ?";
+                $auto_stmt = $yhteys->prepare($sql);
+                $auto_stmt->bind_param("i", $autoid);
+                $auto_stmt->execute();
+                $auto_stmt->close();
+            }
+
+                $viesti = "Auto palautettu onnistuneesti!";
+
         } else {
             $viesti = "Palautuksen tallentaminen epäonnistui.";
         }

@@ -16,7 +16,7 @@
             <a href="php/katsele_autoja.php">Autot</a>
             <a href="php/lisaa_auto.php">Lisää auto</a>
             <a href="php/katsele_asiakkaita.php">Asiakkaat</a>
-            <a href="lisaa_asiakas.php">Lisää asiakas</a>
+            <a href="php/lisaa_asiakas.php">Lisää asiakas</a>
             <a href="php/katsele_vuokrauksia.php">Vuokraukset</a>
             <a href="php/lisaa_vuokraus.php">Uusi vuokraus</a>
             <a href="php/poista_vuokraus.php">Poista vuokraus</a>
