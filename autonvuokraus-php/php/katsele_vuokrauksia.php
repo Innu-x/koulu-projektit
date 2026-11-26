@@ -3,8 +3,7 @@ ini_set('display_errors', 1);
 error_reporting(E_ALL);
 
 require_once __DIR__ . "/db.php";
-
-$viesti = "";
+require_once __DIR__ . "/viestit.php";
 
 if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["palauta_id"])) {
 
@@ -58,7 +57,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["palauta_id"])) {
                 $auto_stmt->close();
             }
 
-                $viesti = "Auto palautettu onnistuneesti!";
+                header("Location: katsele_vuokrauksia.php?viesti=auto_palautettu");
+                exit();
 
         } else {
             $viesti = "Palautuksen tallentaminen epäonnistui.";

@@ -3,8 +3,8 @@ ini_set('display_errors', 1);
 error_reporting(E_ALL);
 
 require_once __DIR__ . "/db.php";
+require_once __DIR__ . "/viestit.php";
 
-$viesti = "";
 $virhe = "";
 
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
@@ -45,15 +45,16 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 "DELETE FROM sopimus WHERE id = ?"
             );
 
-            $poisto->bind_param("i", $id);
-
             if ($poisto->execute()) {
-                $viesti = "Vuokraus poistettiin onnistuneesti!";
+                $poisto->close();
+
+                header("Location: poista_vuokraus.php?viesti=vuokraus_poistettu");
+                exit();
+
             } else {
                 $virhe = "Vuokrauksen poistaminen epäonnistui.";
+                $poisto->close();
             }
-
-            $poisto->close();
         }
     }
 }

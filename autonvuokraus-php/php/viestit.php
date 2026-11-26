@@ -19,3 +19,4 @@ if (isset($_GET["viesti"])) {
         $viesti = $viestit[$avain];
     }
 }
+$viestiluokka = "onnistuminen";
