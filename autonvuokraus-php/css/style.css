@@ -502,3 +502,55 @@ main a[href*="lisaa_"]:hover {
     color: #287C91;
     text-decoration: underline;
 }
+/* AUTOJEN MUOKKAUSPAINIKE */
+
+.btn-muokkaa {
+    display: inline-block;
+    background-color: #287C91;
+    color: #FFFFFF;
+    padding: 6px 12px;
+    border-radius: 6px;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.btn-muokkaa:hover {
+    background-color: #1D6072;
+    color: #FFFFFF;
+    text-decoration: none;
+}
+/* AUTOJEN TOIMINTOPAINIKKEET */
+
+.auto-toiminnot {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    min-width: 100px;
+}
+
+.auto-toiminnot .btn-muokkaa,
+.auto-toiminnot input[type="submit"] {
+    display: block;
+    width: 100%;
+    min-height: 38px;
+    padding: 8px 12px;
+    text-align: center;
+    font-size: 14px;
+    font-weight: bold;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    text-decoration: none;
+}
+
+.auto-toiminnot .btn-muokkaa {
+    background-color: #287C91;
+    color: #FFFFFF;
+}
+
+.auto-toiminnot input[type="submit"] {
+    background-color: #287C91;
+    color: #FFFFFF;
+}

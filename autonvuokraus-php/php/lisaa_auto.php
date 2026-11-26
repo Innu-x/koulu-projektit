@@ -19,7 +19,32 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $istumapaikat = (int) $_POST["istumapaikat"];
     $hinta = (float) $_POST["hinta"];
 
+    // Tarkistetaan ladattu kuva
+    $kuva_ladattu = isset($_FILES["kuva"]) &&
+                    $_FILES["kuva"]["error"] !== UPLOAD_ERR_NO_FILE;
+
+    if ($kuva_ladattu) {
+
+        if ($_FILES["kuva"]["error"] !== UPLOAD_ERR_OK) {
+            $virhe = "Kuvan lataaminen epäonnistui.";
+
+        } elseif ($_FILES["kuva"]["size"] > 500000) {
+            $virhe = "Kuvan koko saa olla enintään 500 kt.";
+
+        } elseif (!preg_match('/^[A-Za-z0-9-]+$/', $malli)) {
+            $virhe = "Auton mallin nimessä saa olla vain kirjaimia, numeroita ja viiva.";
+
+        } else {
+            $tiedot = getimagesize($_FILES["kuva"]["tmp_name"]);
+
+            if ($tiedot === false || $tiedot[2] !== IMAGETYPE_PNG) {
+                $virhe = "Tiedoston pitää olla oikea PNG-kuva.";
+            }
+        }
+    }
+
     // Tallennetaan auto tietokantaan
+    if ($virhe === "") {
     $sql = "INSERT INTO auto
             (rekno, valmistaja, malli, onkoautomaatti, moottori, istumapaikat, hinta, onkovapaa)
             VALUES (?, ?, ?, ?, ?, ?, ?, 1)";
@@ -36,8 +61,14 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         $istumapaikat,
         $hinta
     );
-
+    
     if ($stmt->execute()) {
+        if ($kuva_ladattu) {
+            move_uploaded_file(
+                $_FILES["kuva"]["tmp_name"],
+                "../images/" . $malli . ".png"
+            );
+        }
         $stmt->close();
         header("Location: katsele_autoja.php?viesti=auto_lisatty");
         exit();
@@ -46,6 +77,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     }
 
     $stmt->close();
+    }
 }
 ?>
 
@@ -85,7 +117,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             <p class="viesti"><?php echo htmlspecialchars($virhe); ?></p>
         <?php } ?>
 
-        <form method="POST">
+        <form method="POST" enctype="multipart/form-data">
 
             <label>Rekisterinumero:</label>
             <input type="text" name="rekno" required>
@@ -110,7 +142,10 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
             <label>Hinta / päivä (€):</label>
             <input type="number" name="hinta" min="0.01" step="0.01" required>
-
+            
+            <label>Auton kuva (PNG):</label>
+            <input type="file" name="kuva" accept="image/png">
+            
             <button type="submit">Lisää auto</button>
 
         </form>

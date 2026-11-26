@@ -141,12 +141,17 @@ $tulos = $yhteys->query($sql);
                 <td><?= $rivi['onkovapaa'] ? "Vapaa" : "Vuokrattu" ?></td>
 
                 <td>
-                    <form method="POST"
-                          onsubmit="return confirm('Haluatko varmasti poistaa tämän auton?');">
-                        <input type="hidden" name="poista_id"
-                               value="<?= (int)$rivi['id'] ?>">
-                        <button type="submit">Poista</button>
-                    </form>
+                    <div class="auto-toiminnot">
+                        <a href="muokkaa_auto.php?id=<?= (int)$rivi['id'] ?>"
+                        class="btn-muokkaa">Muokkaa</a>
+
+                        <form method="POST"
+                            onsubmit="return confirm('Haluatko varmasti poistaa tämän auton?');">
+                            <input type="hidden" name="poista_id"
+                                value="<?= (int)$rivi['id'] ?>">
+                            <input type="submit" value="Poista">
+                        </form>
+                    </div>
                 </td>
             </tr>
             <?php } ?>

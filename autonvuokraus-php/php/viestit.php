@@ -3,6 +3,7 @@
 $viestit = [
     "asiakas_lisatty" => "Asiakas lisättiin onnistuneesti!",
     "auto_lisatty" => "Auto lisättiin onnistuneesti!",
+    "auto_muokattu" => "Auton tiedot päivitetty onnistuneesti.",
     "vuokraus_lisatty" => "Vuokraus lisättiin onnistuneesti!",
     "auto_palautettu" => "Auto palautettiin onnistuneesti!",
     "vuokraus_poistettu" => "Vuokraus poistettiin onnistuneesti!",
