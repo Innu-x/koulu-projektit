@@ -28,8 +28,12 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         $virhe = "Täytä kaikki kentät.";
     } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
         $virhe = "Sähköpostiosoite ei ole oikean muotoinen.";
-    } elseif ($saika > date("Y-m-d")) {
-        $virhe = "Syntymäaika ei voi olla tulevaisuudessa.";
+
+    } elseif (!preg_match('/^[0-9 +]{7,20}$/', $puhelin)) {
+        $virhe = "Puhelinnumero ei ole oikean muotoinen.";
+
+    } elseif ($saika > date('Y-m-d', strtotime('-18 years'))) {
+        $virhe = "Asiakkaan pitää olla vähintään 18-vuotias.";
     }
 
     if ($virhe === "") {
