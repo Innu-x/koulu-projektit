@@ -11,19 +11,14 @@ $asiakkaat = $yhteys->query(
     "SELECT id, etunimi, sukunimi FROM asiakas ORDER BY sukunimi"
 );
 
-// Haetaan vapaat autot pudotusvalikkoon
-$autot = $yhteys->query(
-    "SELECT id, valmistaja, malli, rekno FROM auto WHERE onkovapaa = 1"
-);
-
 $virhe = "";
 
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
-    $asiakasid = (int) $_POST["asiakasid"];
-    $autoid = (int) $_POST["autoid"];
-    $aloituspvm = $_POST["aloituspvm"];
-    $lopetuspvm = $_POST["lopetuspvm"];
+    $asiakasid = (int) ($_POST["asiakasid"] ?? 0);
+    $autoid = (int) ($_POST["autoid"] ?? 0);
+    $aloituspvm = $_POST["aloituspvm"] ?? "";
+    $lopetuspvm = $_POST["lopetuspvm"] ?? "";
 
     if ($asiakasid === 0 || $autoid === 0 || $aloituspvm === "" || $lopetuspvm === "") {
         $virhe = "Täytä kaikki kentät.";
@@ -36,6 +31,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
     } else {
 
+        // Tarkistetaan, että auto on yleisesti käytettävissä
         $vapaustarkistus = $yhteys->prepare(
             "SELECT id FROM auto WHERE id = ? AND onkovapaa = 1"
         );
@@ -47,19 +43,26 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         $vapaustarkistus->close();
 
         if (!$auto_vapaa) {
-            $virhe = "Auto ei ole vapaana.";
+            $virhe = "Auto ei ole käytettävissä.";
 
         } else {
 
-            // Tarkistetaan, onko auto jo varattu kyseiselle ajalle
+            // Tarkistetaan päällekkäiset vuokraukset
             $sql_tarkistus = "SELECT id FROM sopimus
-                            WHERE autoid = ?
-                            AND palautettu IS NULL
-                            AND aloituspvm <= ?
-                            AND lopetuspvm >= ?";
+                                WHERE autoid = ?
+                                AND aloituspvm <= ?
+                                AND lopetuspvm >= ?
+                                AND palautettu IS NULL";
 
             $tarkistus = $yhteys->prepare($sql_tarkistus);
-            $tarkistus->bind_param("iss", $autoid, $lopetuspvm, $aloituspvm);
+
+            $tarkistus->bind_param(
+                "iss",
+                $autoid,
+                $lopetuspvm,
+                $aloituspvm
+            );
+
             $tarkistus->execute();
 
             $varaus_loytyi = $tarkistus->get_result()->num_rows > 0;
@@ -70,6 +73,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
             } else {
 
+                // Tallennetaan uusi vuokraus
                 $sql = "INSERT INTO sopimus
                         (asiakasid, autoid, aloituspvm, lopetuspvm)
                         VALUES (?, ?, ?, ?)";
@@ -85,26 +89,10 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 );
 
                 if ($stmt->execute()) {
+                    $stmt->close();
 
-                    // Merkitään auto varatuksi
-                    $paivitys = $yhteys->prepare(
-                        "UPDATE auto SET onkovapaa = 0 WHERE id = ?"
-                    );
-
-                    $paivitys->bind_param("i", $autoid);
-
-                    if ($paivitys->execute()) {
-                        $paivitys->close();
-                        $stmt->close();
-
-                        header("Location: katsele_vuokrauksia.php?viesti=vuokraus_lisatty");
-                        exit();
-
-                    } else {
-                        $virhe = "Auton varaustilan päivittäminen epäonnistui: " . $paivitys->error;
-                        $paivitys->close();
-                        $stmt->close();
-                    }
+                    header("Location: katsele_vuokrauksia.php?viesti=vuokraus_lisatty");
+                    exit();
 
                 } else {
                     $virhe = "Vuokrauksen tallentaminen epäonnistui: " . $stmt->error;
@@ -115,7 +103,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     }
 }
 ?>
-
 
 <!DOCTYPE html>
 <html lang="fi">
@@ -155,7 +142,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         <?php if ($virhe !== "") { ?>
             <p class="viesti"><?= htmlspecialchars($virhe) ?></p>
         <?php } ?>
-
+    
         <form method="POST">
 
             <label>Asiakas</label>
@@ -168,25 +155,27 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 <?php } ?>
             </select>
 
-            <label>Auto</label>
-            <select name="autoid" required>
-                <option value="">Valitse auto</option>
-                <?php while ($auto = $autot->fetch_assoc()) { ?>
-                    <option value="<?= $auto['id'] ?>">
-                        <?= htmlspecialchars($auto['valmistaja'] . " " . $auto['malli'] . " (" . $auto['rekno'] . ")") ?>
-                    </option>
-                <?php } ?>
-            </select>
-
             <label>Vuokrauksen alkupäivä</label>
             <input type="date" name="aloituspvm" required>
 
             <label>Vuokrauksen loppupäivä</label>
             <input type="date" name="lopetuspvm" required>
 
+            <label>Auto</label>
+            <select name="autoid" id="autoid" required disabled>
+                <option value="">Valitse ensin vuokrauspäivät</option>
+            </select>
+
+            <p id="vuokrauksen-hinta">
+                Valitse auto ja vuokrauspäivät nähdäksesi hinnan.
+            </p>
+
+            <p id="autojen-tila"></p>
+
             <button type="submit">Tallenna vuokraus</button>
 
         </form>
+
 
         <p><a href="katsele_vuokrauksia.php">← Takaisin vuokrauksiin</a></p>
     </div>
@@ -196,5 +185,102 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     <p>© 2026 AutoHub – Helppoa autonvuokrausta</p>
 </footer>
 
+<script>
+const aloitus = document.querySelector('input[name="aloituspvm"]');
+const lopetus = document.querySelector('input[name="lopetuspvm"]');
+const autoValikko = document.getElementById('autoid');
+const autojenTila = document.getElementById('autojen-tila');
+const vuokrauksenHinta = document.getElementById('vuokrauksen-hinta');
+
+async function haeVapaatAutot() {
+    const alku = aloitus.value;
+    const loppu = lopetus.value;
+
+    autoValikko.innerHTML = '<option value="">Valitse auto</option>';
+    autoValikko.disabled = true;
+    vuokrauksenHinta.textContent =
+    'Valitse auto ja vuokrauspäivät nähdäksesi hinnan.';
+
+    if (!alku || !loppu) {
+        autojenTila.textContent = 'Valitse molemmat päivämäärät.';
+        return;
+    }
+
+    if (loppu < alku) {
+        autojenTila.textContent = 'Loppupäivä ei voi olla ennen alkupäivää.';
+        return;
+    }
+
+    autojenTila.textContent = 'Haetaan vapaita autoja...';
+
+    try {
+        const vastaus = await fetch(
+            'hae_vapaat_autot.php?aloituspvm=' +
+            encodeURIComponent(alku) +
+            '&lopetuspvm=' +
+            encodeURIComponent(loppu)
+        );
+
+        if (!vastaus.ok) {
+            throw new Error('Auton haku epäonnistui.');
+        }
+
+        const autot = await vastaus.json();
+
+        if (autot.length === 0) {
+            autojenTila.textContent = 'Valitulle ajalle ei löytynyt vapaita autoja.';
+            return;
+        }
+
+        autot.forEach(auto => {
+            const vaihtoehto = document.createElement('option');
+            vaihtoehto.value = auto.id;
+            vaihtoehto.textContent =
+                auto.valmistaja + ' ' + auto.malli + ' (' + auto.rekno + ')';
+            vaihtoehto.dataset.hinta = auto.hinta;
+            autoValikko.appendChild(vaihtoehto);
+        });
+
+        autoValikko.disabled = false;
+        autojenTila.textContent = 'Valitse vapaa auto.';
+
+    } catch (virhe) {
+        autojenTila.textContent = 'Auton haussa tapahtui virhe.';
+        console.error(virhe);
+    }
+}
+function paivitaVuokrauksenHinta() {
+    const alku = aloitus.value;
+    const loppu = lopetus.value;
+    const valittuAuto = autoValikko.selectedOptions[0];
+
+    if (!alku || !loppu || !autoValikko.value) {
+        vuokrauksenHinta.textContent =
+            'Valitse auto ja vuokrauspäivät nähdäksesi hinnan.';
+        return;
+    }
+
+    const alkuAika = new Date(alku);
+    const loppuAika = new Date(loppu);
+
+    const paivat = Math.round(
+        (loppuAika - alkuAika) / (1000 * 60 * 60 * 24)
+    );
+
+    const paivahinta = Number(valittuAuto.dataset.hinta);
+    const kokonaishinta = paivat * paivahinta;
+
+    const eurot = new Intl.NumberFormat('fi-FI', {
+        style: 'currency',
+        currency: 'EUR'
+    });
+
+    vuokrauksenHinta.textContent =
+        'Vuokrauksen kokonaishinta: ' + eurot.format(kokonaishinta);
+}
+aloitus.addEventListener('change', haeVapaatAutot);
+lopetus.addEventListener('change', haeVapaatAutot);
+autoValikko.addEventListener('change', paivitaVuokrauksenHinta);
+</script>
 </body>
 </html>

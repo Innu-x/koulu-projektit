@@ -75,8 +75,11 @@ $sql = "SELECT
             auto.valmistaja,
             auto.malli,
             auto.rekno,
+            auto.hinta,
             sopimus.aloituspvm,
             sopimus.lopetuspvm,
+            DATEDIFF(sopimus.lopetuspvm, sopimus.aloituspvm) AS paivat,
+            DATEDIFF(sopimus.lopetuspvm, sopimus.aloituspvm) * auto.hinta AS kokonaishinta,
             sopimus.palautettu
         FROM sopimus
         INNER JOIN asiakas ON sopimus.asiakasid = asiakas.id
@@ -126,6 +129,8 @@ $tulos = $yhteys->query($sql);
                 <th>Asiakas</th>
                 <th>Auto</th>
                 <th>Rekisterinumero</th>
+                <th>Hinta / päivä</th>
+                <th>Kokonaishinta</th>
                 <th>Alkupäivä</th>
                 <th>Loppupäivä</th>
                 <th>Palautettu</th>
@@ -141,6 +146,8 @@ $tulos = $yhteys->query($sql);
                     <?= htmlspecialchars($rivi['valmistaja'] . " " . $rivi['malli']) ?>
                 </td>
                 <td><?= htmlspecialchars($rivi['rekno']) ?></td>
+                <td><?= number_format($rivi["hinta"], 2, ',', ' ') ?> €</td>
+                <td><?= number_format($rivi["kokonaishinta"], 2, ',', ' ') ?> €</td>
                 <td><?= htmlspecialchars($rivi['aloituspvm']) ?></td>
                 <td><?= htmlspecialchars($rivi['lopetuspvm']) ?></td>
                 <td>
