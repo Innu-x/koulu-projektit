@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+    <meta charset="UTF-8">
+    <title>Lukukokeilin</title>
+    <style>
+        body { font-family: Arial; max-width: 600px; margin: 40px auto; padding: 0 20px; }
+        button { padding: 8px 20px; background: #1a3a6b; color: white; border: none;
+                 border-radius: 4px; cursor: pointer; font-size: 16px; }
+        #tulos { margin-top: 20px; background: #f0f0f0; padding: 15px; border-radius: 4px; }
+    </style>
+</head>
+<body>
+    <h1>Luvun tarkistus ja kertotaulu</h1>
+ 
+    <input type="number" id="luku" placeholder="Syötä luku">
+    <button onclick="tarkista()">Tarkista</button>
+ 
+    <div id="tulos"></div>
+ 
+    <script>
+        function tarkista() {
+            let teksti = document.getElementById("luku").value;
+            let luku = Number(teksti);
+            if (teksti === "" || !Number.isInteger(luku)) {
+                document.getElementById("tulos").innerHTML = "<p>Syötä kokonaisluku!</p>";
+                return;
+            }
+
+            if (luku % 2 === 0) {
+                document.getElementById("tulos").innerHTML = "<p>Luku on parillinen.</p>";
+            } else {
+                document.getElementById("tulos").innerHTML = "<p>Luku on pariton.</p>";
+            }
+            document.getElementById("tulos").innerHTML += "<h2>Kertotaulu</h2>";
+
+            for (let i = 1; i <= 10; i++) {
+                document.getElementById("tulos").innerHTML +=
+                    "<p>" + luku + " × " + i + " = " + (luku * i) + "</p>";
+            }
+        }
+    </script>
+</body>
+</html>

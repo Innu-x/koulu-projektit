@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+    <meta charset="UTF-8">
+    <title>Numeropeli</title>
+    <style>
+        body { font-family: Arial; max-width: 600px; margin: 40px auto; padding: 0 20px; }
+        button { padding: 8px 20px; background: #1a3a6b; color: white; border: none;
+                 border-radius: 4px; cursor: pointer; font-size: 16px; }
+        button:disabled { background: #999; cursor: not-allowed; }
+        input { padding: 8px; font-size: 16px; width: 120px; }
+        #viesti { margin-top: 20px; background: #f0f0f0; padding: 15px; border-radius: 4px; }
+    </style>
+</head>
+<body>
+    <h1>Numeropeli</h1>
+    <p>Olen arvonut luvun väliltä 1-10. Arvaatko oikein?</p>
+    <label for="vaikeustaso">Valitse vaikeustaso:</label>
+    <select id="vaikeustaso">
+        <option value="10">Helppo (1–10)</option>
+        <option value="50">Keskitaso (1–50)</option>
+        <option value="100">Vaikea (1–100)</option>
+    </select>
+ 
+    <input type="number" id="arvaus" placeholder="Arvaus">
+    <button id="arvaaNappi" onclick="arvaa()">Arvaa</button>
+    <button onclick="uusiPeli()">Uusi peli</button>
+ 
+    <p id="viesti">Aloita arvaamalla!</p>
+    <p>Arvauksia tässä pelissä: <span id="arvauksia">0</span></p>
+ 
+    <h2>Historia</h2>
+    <p id="historia">Ei vielä pelattuja pelejä.</p>
+    <button onclick="tyhjennaHistoria()">Tyhjennä historia</button>
+    <p id="tilastot"></p>
+ 
+    <script>
+        // Haetaan elementit kerran muuttujiin
+        let kentta = document.getElementById("arvaus");
+        kentta.addEventListener("keydown", function (e) {
+            if (e.key === "Enter") {
+                arvaa();
+            }
+        });
+        let nappi = document.getElementById("arvaaNappi");
+        let viesti = document.getElementById("viesti");
+        let arvauksiaElementti = document.getElementById("arvauksia");
+        let historiaElementti = document.getElementById("historia");
+        let tilastotElementti = document.getElementById("tilastot");
+        
+        // Pelin tila: nämä muistavat, missä pelissä ollaan
+        let oikeaNumero;          // pelin salainen numero
+        let arvauksia = 0;        // arvauksia tässä pelissä
+        let ylaraja = 10;
+        let vaikeustaso = document.getElementById("vaikeustaso");
+        let historia = [];
+
+        try {
+            let tallennettu = localStorage.getItem("numeropeli_historia");
+
+            if (tallennettu !== null) {
+                historia = JSON.parse(tallennettu);
+            }
+        } catch (virhe) {
+            historia = [];
+        }
+        
+        function uusiPeli() {
+            oikeaNumero = Math.floor(Math.random() * ylaraja) + 1;
+            arvauksia = 0;
+            arvauksiaElementti.textContent = arvauksia;
+            viesti.textContent = "Uusi peli alkoi. Arvaa luku väliltä 1-10!";
+            kentta.value = "";
+            nappi.disabled = false;
+            console.log("Oikea numero: " + oikeaNumero);   // vain testausta varten
+        }
+        
+        uusiPeli();               // ensimmäinen peli alkaa, kun sivu avautuu
+        vaikeustaso.addEventListener("change", function () {
+            ylaraja = Number(vaikeustaso.value);
+            uusiPeli();
+        });
+        function arvaa() {
+            if (nappi.disabled) {
+                return;
+            }
+                let teksti = kentta.value.trim();
+                let arvaus = Number(teksti);
+            
+                if (teksti === "" || !Number.isInteger(arvaus)) {
+                    viesti.textContent = "Anna kokonaisluku väliltä 1-10.";
+                    return;
+                }
+                if (arvaus < 1 || arvaus > ylaraja) {
+                    viesti.textContent = "Luvun pitää olla väliltä 1-" + ylaraja + ".";
+                    return;
+                }
+        
+            arvauksia++;
+            arvauksiaElementti.textContent = arvauksia;
+        
+            if (arvaus < oikeaNumero) {
+                viesti.textContent = "Liian pieni!";
+            } else if (arvaus > oikeaNumero) {
+                viesti.textContent = "Liian suuri!";
+            } else {
+                viesti.textContent =
+                    "Oikein! Arvasit numeron " + arvauksia + " arvauksella.";
+                historia.push(arvauksia);   // tallennetaan pelin tulos
+                localStorage.setItem("numeropeli_historia", JSON.stringify(historia));
+                piirraHistoria();           // päivitetään lista sivulle
+                piirraTilastot();
+                nappi.disabled = true;      // arvaaminen loppuu tähän peliin
+            }
+
+            kentta.value = "";
+            kentta.focus();
+        }
+        function piirraHistoria() {
+            let teksti = "";
+            for (let i = 0; i < historia.length; i++) {
+                teksti += "Peli " + (i + 1) + ": " + historia[i] + " arvausta<br>";
+            }
+            historiaElementti.innerHTML = teksti;
+        }
+        function piirraTilastot() {
+            let maara = historia.length;
+            let summa = historia.reduce((a, b) => a + b, 0);
+            let keskiarvo = summa / maara;
+            let paras = Math.min(...historia);
+            let huonoin = Math.max(...historia);
+
+            tilastotElementti.innerHTML =
+                "Pelattuja pelejä: " + maara + "<br>" +
+                "Arvausten keskiarvo: " + keskiarvo.toFixed(1) + "<br>" +
+                "Paras tulos: " + paras + " arvausta<br>" +
+                "Huonoin tulos: " + huonoin + " arvausta";
+        }
+        if (historia.length > 0) {
+            piirraHistoria();
+            piirraTilastot();
+        }
+        function tyhjennaHistoria() {
+            historia = [];
+            localStorage.removeItem("numeropeli_historia");
+            historiaElementti.textContent = "Ei vielä pelattuja pelejä.";
+            tilastotElementti.textContent = "";
+        }
+    </script>
+</body>

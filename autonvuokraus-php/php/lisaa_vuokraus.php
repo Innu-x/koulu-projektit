@@ -143,10 +143,10 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             <p class="viesti"><?= htmlspecialchars($virhe) ?></p>
         <?php } ?>
     
-        <form method="POST">
+        <form method="POST" id="vuokrauslomake" novalidate>
 
             <label>Asiakas</label>
-            <select name="asiakasid" required>
+            <select name="asiakasid" id="asiakasid" required>
                 <option value="">Valitse asiakas</option>
                 <?php while ($asiakas = $asiakkaat->fetch_assoc()) { ?>
                     <option value="<?= $asiakas['id'] ?>">
@@ -156,10 +156,10 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             </select>
 
             <label>Vuokrauksen alkupäivä</label>
-            <input type="date" name="aloituspvm" required>
+            <input type="date" name="aloituspvm" id="aloituspvm" required>
 
             <label>Vuokrauksen loppupäivä</label>
-            <input type="date" name="lopetuspvm" required>
+            <input type="date" name="lopetuspvm" id="lopetuspvm" required>
 
             <label>Auto</label>
             <select name="autoid" id="autoid" required disabled>
@@ -169,7 +169,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             <p id="vuokrauksen-hinta">
                 Valitse auto ja vuokrauspäivät nähdäksesi hinnan.
             </p>
-
+            <div id="js-virhe"></div>
             <p id="autojen-tila"></p>
 
             <button type="submit">Tallenna vuokraus</button>
@@ -184,10 +184,13 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 <footer class="site-footer">
     <p>© 2026 AutoHub – Helppoa autonvuokrausta</p>
 </footer>
-
+<script src="../js/apu.js"></script>
 <script>
 const aloitus = document.querySelector('input[name="aloituspvm"]');
 const lopetus = document.querySelector('input[name="lopetuspvm"]');
+// Estetään menneiden päivien valitseminen
+aloitus.min = tanaan();
+lopetus.min = tanaan();
 const autoValikko = document.getElementById('autoid');
 const autojenTila = document.getElementById('autojen-tila');
 const vuokrauksenHinta = document.getElementById('vuokrauksen-hinta');
@@ -260,27 +263,59 @@ function paivitaVuokrauksenHinta() {
         return;
     }
 
-    const alkuAika = new Date(alku);
-    const loppuAika = new Date(loppu);
-
-    const paivat = Math.round(
-        (loppuAika - alkuAika) / (1000 * 60 * 60 * 24)
-    );
+    const paivienMaara = paivia(alku, loppu);
 
     const paivahinta = Number(valittuAuto.dataset.hinta);
-    const kokonaishinta = paivat * paivahinta;
-
-    const eurot = new Intl.NumberFormat('fi-FI', {
-        style: 'currency',
-        currency: 'EUR'
-    });
+    const kokonaishinta = paivienMaara * paivahinta;
 
     vuokrauksenHinta.textContent =
-        'Vuokrauksen kokonaishinta: ' + eurot.format(kokonaishinta);
+        'Vuokrauksen kokonaishinta: ' + euroina(kokonaishinta);
 }
-aloitus.addEventListener('change', haeVapaatAutot);
+aloitus.addEventListener('change', function() {
+    paivitaLopetusMinimi();
+    haeVapaatAutot();
+});
+
 lopetus.addEventListener('change', haeVapaatAutot);
 autoValikko.addEventListener('change', paivitaVuokrauksenHinta);
+// Haetaan lomakkeen ja asiakasvalikon elementit
+const lomake = document.getElementById('vuokrauslomake');
+const asiakasValikko = document.getElementById('asiakasid');
+
+// Tarkistetaan lomakkeen tiedot ennen lähettämistä
+lomake.addEventListener('submit', function(event) {
+    const virheet = [];
+
+    if (!asiakasValikko.value) {
+        virheet.push('Valitse asiakas.');
+    }
+
+    if (!aloitus.value) {
+        virheet.push('Valitse aloituspäivä.');
+    }
+
+    if (!lopetus.value) {
+        virheet.push('Valitse lopetuspäivä.');
+    }
+
+    if (!autoValikko.value) {
+        virheet.push('Valitse auto.');
+    }
+
+    if (aloitus.value && aloitus.value < tanaan()) {
+        virheet.push('Aloituspäivä ei voi olla menneisyydessä.');
+    }
+
+    if (aloitus.value && lopetus.value && lopetus.value < aloitus.value) {
+        virheet.push('Loppupäivä ei voi olla ennen alkupäivää.');
+    }
+
+    naytaVirheet(virheet);
+
+    if (virheet.length > 0) {
+        event.preventDefault();
+    }
+});
 </script>
 </body>
 </html>

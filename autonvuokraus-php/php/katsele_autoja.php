@@ -89,7 +89,8 @@ $tulos = $yhteys->query($sql);
     <?php if ($virhe !== "") { ?>
         <p class="viesti"><?= htmlspecialchars($virhe) ?></p>
     <?php } ?>
-
+    <label for="autohaku">Etsi autoa:</label>
+    <input type="text" id="autohaku" placeholder="Kirjoita hakusana...">
     <div class="table-container">
         <table>
             <tr>
@@ -106,7 +107,7 @@ $tulos = $yhteys->query($sql);
             </tr>
 
             <?php while ($rivi = $tulos->fetch_assoc()) { ?>
-            <tr>
+            <tr class="auto-rivi">
                 <td><?= htmlspecialchars($rivi['rekno']) ?></td>
 
                 <td>
@@ -156,14 +157,27 @@ $tulos = $yhteys->query($sql);
             </tr>
             <?php } ?>
         </table>
+    <div class="json-paivamaarat">
+        <div>
+            <label for="json-aloitus">Vuokrauksen aloituspäivä:</label>
+            <input type="date" id="json-aloitus">
+        </div>
+
+        <div>
+            <label for="json-lopetus">Vuokrauksen lopetuspäivä:</label>
+            <input type="date" id="json-lopetus">
+        </div>
     </div>
 
+    <h2>Autot JSON-haun kautta</h2>
+    <div id="json-autot"></div>
     <p><a href="lisaa_auto.php">+ Lisää uusi auto</a></p>
 </main>
 
 <footer class="site-footer">
     <p>© 2026 AutoHub – Helppoa autonvuokrausta</p>
 </footer>
-
+<script src="../js/autohaku.js"></script>
+<script src="../js/autot_json.js"></script>
 </body>
 </html>

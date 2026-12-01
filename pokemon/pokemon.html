@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+    <meta charset="UTF-8">
+    <title>Pokémon-haku</title>
+    <style>
+        body { font-family: Arial; max-width: 600px; margin: 40px auto; padding: 0 20px; }
+        button { padding: 8px 20px; background: #1a3a6b; color: white; border: none;
+                 border-radius: 4px; cursor: pointer; font-size: 16px; }
+        input { padding: 8px; font-size: 16px; }
+        #tulos { margin-top: 20px; background: #f0f0f0; padding: 15px; border-radius: 4px; }
+        #tulos.virhe { background: #fde8e8; color: #8a1c1c; }
+        #tulos img { width: 150px; display: block; }
+    </style>
+</head>
+<body>
+    <h1>Pokémon-haku</h1>
+ 
+    <input type="text" id="nimi" placeholder="esim. pikachu">
+    <button id="haeNappi">Hae</button>
+    <button id="satunnainenNappi">Satunnainen Pokémon</button>
+    <div id="tulos">Kirjoita nimi ja paina Hae.</div>
+    <h2>Viimeisimmät haut</h2>
+    <ul id="viimeisimmat"></ul>
+    <script>
+        // JavaScript kirjoitetaan tähän
+        let kentta = document.getElementById("nimi");
+        let nappi = document.getElementById("haeNappi");
+        let tulos = document.getElementById("tulos");
+        let viimeisimmat = document.getElementById("viimeisimmat");
+        let valimuisti = {};
+        let satunnainenNappi = document.getElementById("satunnainenNappi");
+        let hakuhistoria = JSON.parse(localStorage.getItem("hakuhistoria")) || [];
+        function hae() {
+            let nimi = kentta.value.trim().toLowerCase();   // palvelu haluaa pienet kirjaimet
+        
+            fetch("https://pokeapi.co/api/v2/pokemon/" + nimi)
+                .then(function (vastaus) {
+                    if (!vastaus.ok) {
+                        throw new Error("ei löytynyt");
+                    }
+                    return vastaus.json();
+                })
+                .then(function (pokemon) {
+                    valimuisti[nimi] = pokemon;
+                    console.log(valimuisti);
+                    naytaPokemon(pokemon);
+                    paivitaHistoria(nimi);
+                    naytaHistoria();
+                })
+                .catch(function (virhe) {
+                    tulos.className = "virhe";
+                    tulos.textContent = "Pokémonia ei löytynyt. Tarkista nimi.";
+                    if (valimuisti[nimi]) {
+                        naytaPokemon(valimuisti[nimi]);
+                        paivitaHistoria(nimi);
+                        naytaHistoria();
+                        return;
+                    }
+                });
+            }
+            function haeSatunnainen() {
+                let numero = Math.floor(Math.random() * 151) + 1;
+                haeNumerolla(numero);
+            }
+            function haeNumerolla(numero) {
+                kentta.value = numero;
+                hae();
+            }
+            function naytaPokemon(pokemon) {
+                let tyypit = [];
+
+                for (let i = 0; i < pokemon.types.length; i++) {
+                    tyypit.push(pokemon.types[i].type.name);
+                }
+
+                tulos.className = "";
+                tulos.innerHTML =
+                    "<img src=\"" + pokemon.sprites.other["official-artwork"].front_default + "\">" +
+                    "<strong>" + pokemon.name + "</strong><br>" +
+                    "Tyypit: " + tyypit.join(", ") + "<br>" +
+                    "Pituus: " + (pokemon.height / 10) + " m<br>" +
+                    "Paino: " + (pokemon.weight / 10) + " kg";
+            }
+            function paivitaHistoria(nimi) {
+                hakuhistoria = hakuhistoria.filter(function (nimi2) {
+                    return nimi2 !== nimi;
+                });
+
+                hakuhistoria.unshift(nimi);
+
+                hakuhistoria = hakuhistoria.slice(0, 5);
+
+                localStorage.setItem("hakuhistoria", JSON.stringify(hakuhistoria));
+            }
+            function naytaHistoria() {
+                viimeisimmat.innerHTML = "";
+
+                for (let i = 0; i < hakuhistoria.length; i++) {
+                    let kohta = document.createElement("li");
+                    kohta.textContent = hakuhistoria[i];
+                    kohta.style.cursor = "pointer";
+
+                    kohta.addEventListener("click", function () {
+                        kentta.value = hakuhistoria[i];
+                        hae();
+                    });
+                    viimeisimmat.appendChild(kohta);
+                }
+            }
+        nappi.addEventListener("click", hae);
+        satunnainenNappi.addEventListener("click", haeSatunnainen);
+        naytaHistoria();
+    </script>
+</body>
+</html>

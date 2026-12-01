@@ -101,27 +101,28 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             <p class="viesti"><?= htmlspecialchars($virhe) ?></p>
         <?php } ?>
 
-        <form method="POST">
+        <form method="POST" id="asiakaslomake" novalidate>
+            <div id="js-virhe"></div>
             <label>Etunimi</label>
-            <input type="text" name="etunimi" required>
+            <input type="text" name="etunimi" id="etunimi" required>
 
             <label>Sukunimi</label>
-            <input type="text" name="sukunimi" required>
+            <input type="text" name="sukunimi" id="sukunimi" required>
 
             <label>Katuosoite</label>
-            <input type="text" name="katuosoite" required>
+            <input type="text" name="katuosoite" id="katuosoite" required>
 
             <label>Postitoimipaikka</label>
-            <input type="text" name="postitoimipaikka" required>
+            <input type="text" name="postitoimipaikka" id="postitoimipaikka" required>
 
             <label>Puhelin</label>
-            <input type="tel" name="puhelin" required>
+            <input type="tel" name="puhelin" id="puhelin" required>
 
             <label>Syntymäaika</label>
-            <input type="date" name="saika" required>
+            <input type="date" name="saika" id="saika" required>
 
             <label>Sähköposti</label>
-            <input type="email" name="email" required>
+            <input type="email" name="email" id="email" required>
 
             <button type="submit">Lisää asiakas</button>
         </form>
@@ -133,6 +134,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 <footer class="site-footer">
     <p>© 2026 AutoHub – Helppoa autonvuokrausta</p>
 </footer>
-
+<script src="../js/apu.js"></script>
+<script src="../js/asiakas.js"></script>
 </body>
 </html>

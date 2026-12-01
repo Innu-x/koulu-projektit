@@ -554,3 +554,20 @@ main a[href*="lisaa_"]:hover {
     background-color: #287C91;
     color: #FFFFFF;
 }
+#json-aloitus,
+#json-lopetus {
+    display: block;
+    margin-top: 6px;
+    margin-bottom: 18px;
+}
+.json-paivamaarat {
+    display: flex;
+    gap: 30px;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.json-paivamaarat label {
+    display: block;
+    margin-bottom: 6px;
+}
