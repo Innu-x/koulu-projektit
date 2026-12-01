@@ -23,6 +23,9 @@
         <img src="kuvat/pulla.jpeg" alt="Korvapuustit">
         <img src="kuvat/tikkari.jpeg" alt="Leivotut tikkarit"> 
         <img src="kuvat/makeinen.jpeg" alt="Makeiset"> </div>
+        <button class="nappi" onclick="lisaaKiinnostus()">Tykkään tästä kahvilasta!</button>
+        
+        <p>Tykkääjiä tähän mennessä: <span id="maara">0</span></p>
     </section>
 
     <section class="osio">   <!-- osio 2: listat -->
@@ -50,7 +53,8 @@
 
     <section class="osio">   <!-- osio 3: taulukko -->
       <h2>Lounaslista</h2>
-      <table class="aika-taulukko"> 
+      <button class="nappi" onclick="vaihda()">Näytä / piilota lounaslista</button>
+      <table class="aika-taulukko" id="aikataulu"> 
         <tr>
           <th>Päivä</th>
           <th>Aika</th>
@@ -77,7 +81,7 @@
     <section class="osio">	<!-- osio 4: lomake -->
         <h2>Pöytävaraus</h2>
 
-        <form method="post" action="#">
+        <form method="post" action="#" id="lomake" novalidate>
             <label for="nimi">Nimi:</label>
             <input type="text" id="nimi" name="nimi" class="lomake-kentta">
 
@@ -86,7 +90,7 @@
 
             <label for="viesti">Varaustoive:</label>
             <textarea id="viesti" name="viesti" class="lomake-kentta"></textarea>
-
+            <p id="lomakeVirhe" style="color: #b00020;"></p>
             <button type="submit" class="nappi">Lähetä</button>
         </form>
     </section>
@@ -110,5 +114,37 @@
   <footer id="footer">
       <p>&copy; 2026 Kahvila Kuppi | Iina Hirvonen</p>
   </footer>
+  <script>
+    function vaihda() {
+        let taulukko = document.getElementById("aikataulu");
+
+        if (taulukko.style.display === "none") {
+            taulukko.style.display = "";
+        } else {
+            taulukko.style.display = "none";
+        }
+    }
+
+    let laskuri = 0;
+
+    function lisaaKiinnostus() {
+        laskuri++;
+        document.getElementById("maara").textContent = laskuri;
+    }
+    let lomake = document.getElementById("lomake");
+
+    lomake.addEventListener("submit", function (e) {
+        let nimi = document.getElementById("nimi").value.trim();
+        let sahkoposti = document.getElementById("sahkoposti").value.trim();
+        let virhe = document.getElementById("lomakeVirhe");
+
+        if (nimi === "" || sahkoposti === "") {
+            e.preventDefault();
+            virhe.textContent = "Täytä nimi ja sähköposti.";
+        } else {
+            virhe.textContent = "";
+        }
+    });
+</script>
 </body>
 </html>
